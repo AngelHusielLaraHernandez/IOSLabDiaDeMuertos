@@ -8,7 +8,7 @@
 import SwiftUI
 import WebKit
 
-/// Puente local de la animación existente; no carga recursos de la red.
+
 struct MictlanAnimationView: UIViewRepresentable {
     let onEntrar: () -> Void
 
@@ -19,6 +19,7 @@ struct MictlanAnimationView: UIViewRepresentable {
         configuration.userContentController.add(context.coordinator, name: "bookAction")
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.isOpaque = false
+        view.underPageBackgroundColor = .clear
         view.backgroundColor = .clear
         view.scrollView.backgroundColor = .clear
         view.scrollView.isScrollEnabled = false

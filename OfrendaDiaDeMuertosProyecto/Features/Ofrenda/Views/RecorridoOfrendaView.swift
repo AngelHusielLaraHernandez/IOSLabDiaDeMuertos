@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Los checks reflejan historias abiertas; no se marcan manualmente.
+
 struct RecorridoOfrendaView: View {
     let elementos: [ElementoOfrenda]
     let visitados: Set<String>
@@ -25,22 +25,23 @@ struct RecorridoOfrendaView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("TU RECORRIDO").font(.caption.bold()).tracking(0.8).foregroundStyle(AppTheme.accent)
                     Text("\(completados.count) de \(elementos.count) historias exploradas").font(.title2.bold())
-                    Text(pendientes.isEmpty && !elementos.isEmpty ? "Ya conociste cada elemento de tu ofrenda." : "Toca un elemento pendiente para acercarte y conocer su historia.")
+                    Text(pendientes.isEmpty && !elementos.isEmpty ? "Ya conociste cada elemento de tu ofrenda." : "Toca un elemento para acercarte y conocer su historia.")
                         .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 }
                 Spacer(minLength: 8)
-                GlassIconButton(systemImage: "xmark", label: "Cerrar recorrido") { dismiss() }
+                AyudaGuiaContextualButton()
             }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if elementos.isEmpty {
                         Text("Activa elementos desde Mi ofrenda para empezar tu recorrido.")
                             .foregroundStyle(AppTheme.secondaryText).padding(.vertical)
+                            .objetivoGuiaContextual("recorrido.lista")
                     }
                     if !pendientes.isEmpty { seccion("POR DESCUBRIR", elementos: pendientes, visitado: false) }
                     if !completados.isEmpty { seccion("YA EXPLORADOS", elementos: completados, visitado: true) }
                     if ocultos > 0 {
-                        Text("\(ocultos) elementos ocultos no cuentan en este recorrido. Sus historias siguen disponibles en Historias.")
+                        Text("\(ocultos) elementos ocultos no cuentan en este recorrido.")
                             .font(.footnote).foregroundStyle(AppTheme.secondaryText).padding(.vertical, 10)
                     }
                 }
@@ -48,11 +49,12 @@ struct RecorridoOfrendaView: View {
             Button { dismiss() } label: {
                 Text("Seguir explorando").frame(maxWidth: .infinity).padding(.vertical, 8)
             }
-            .ofrendaPrimaryAction()
+            .ofrendaPrimaryAction().objetivoGuiaContextual("recorrido.volver")
         }
         .padding(24)
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .ilustracionesOfrenda()
+        .guiaContextual(.recorrido)
     }
 
     private func seccion(_ titulo: String, elementos: [ElementoOfrenda], visitado: Bool) -> some View {
@@ -65,13 +67,14 @@ struct RecorridoOfrendaView: View {
                         IlustracionOfrendaView(tipo: elemento.icono, tamano: 40)
                         Text(elemento.nombre).font(.subheadline.weight(.semibold))
                         Spacer(minLength: 4)
-                        Image(systemName: visitado ? "checkmark.circle.fill" : "circle")
+                        Image(systemName: visitado ? "checkmark.circle.fill" : "arrow.right")
                             .font(.title3).foregroundStyle(visitado ? AppTheme.accent : AppTheme.secondaryText)
                     }
                     .padding(12).contentShape(.rect(cornerRadius: 18))
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+                .objetivoGuiaContextual("recorrido.lista", activo: elemento.id == (pendientes.first ?? completados.first)?.id)
                 .accessibilityLabel(elemento.nombre)
                 .accessibilityValue(visitado ? "Visitado" : "Pendiente")
                 .accessibilityHint("Abre el elemento de tu ofrenda")

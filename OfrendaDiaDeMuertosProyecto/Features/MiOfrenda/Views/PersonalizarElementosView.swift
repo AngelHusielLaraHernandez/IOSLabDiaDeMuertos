@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Un único visor activo, con cambios de visibilidad en la escena existente.
+
 struct PersonalizarElementosView: View {
     let renderSession: OfrendaRenderSession
     let store: ElementosOfrendaStore
@@ -36,7 +36,7 @@ struct PersonalizarElementosView: View {
             }
         }
         .foregroundStyle(.white)
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .task { await store.cargar(); await fotosMarcos.cargar() }
         .onChange(of: isActive) { _, active in if !active { loadState = .loading } }
         .alert("No se pudo mostrar la fotografía", isPresented: Binding(

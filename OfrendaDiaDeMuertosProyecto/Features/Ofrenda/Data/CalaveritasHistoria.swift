@@ -10,32 +10,28 @@ import SwiftUI
 extension OfrendaCatalog {
     static let historiaCalaveritas: [HitoHistorico] = [
         HitoHistorico(
-            epoca: "Antecedente histórico",
-            titulo: "Alfeñique y figuras de azúcar",
-            descripcion: "Técnica confitera que dio forma a pequeñas calaveras decoradas con colores vegetales y nombres en la frente.",
+            epoca: "Intercambio cultural", titulo: "La confitería del azúcar",
+            descripcion: "Agricultura relaciona las figuras de azúcar con la técnica española del alfeñique y las adaptaciones de la celebración de difuntos. Una figura dulce no es un cráneo arqueológico transformado sin cambios.",
             colorPunto: .yellow,
-            fuentes: [
-                FuenteDocumental(periodo: "Siglo XVIII", titulo: "Dulcería y alfeñique", detalle: "Tradición de figuras de pasta de azúcar en ferias como la de Toluca y Oaxaca.", referencia: "Museo del Alfeñique")
-            ]
+            fuentes: [fuenteCalavera(ReferenciasOfrenda.azucar, periodo: "Contexto de elaboración")]
         ),
         HitoHistorico(
-            epoca: "Siglo XIX",
-            titulo: "Versos satíricos e impresos",
-            descripcion: "Los periódicos y hojas volantes popularizaron las calaveritas literarias acompañadas de grabados de José Guadalupe Posada.",
+            epoca: "Oficio regional", titulo: "Toluca y sus talleres",
+            descripcion: "La documentación municipal explica la trayectoria de la confitería toluqueña y su feria. Acredita un oficio local, sin fijar allí el nacimiento de todas las figuras de azúcar mexicanas.",
             colorPunto: .orange,
-            fuentes: [
-                FuenteDocumental(periodo: "1849 - 1913", titulo: "Panteones literarios", detalle: "Primeros registros impresos en el periódico El Socialista y grabados populares.", referencia: "Hemeroteca Nacional de México")
-            ]
+            fuentes: [fuenteCalavera(ReferenciasOfrenda.alfenique, periodo: "Tradición de Toluca")]
         ),
         HitoHistorico(
-            epoca: "Tradición actual",
-            titulo: "Dulzura e ingenio para recordar",
-            descripcion: "Tanto en dulce como en rima, las calaveritas celebran la vida de nuestros seres queridos con una sonrisa.",
+            epoca: "Expresiones actuales", titulo: "Dulce, gráfica y memoria",
+            descripcion: "El Archivo General de la Nación distingue representaciones de calaveras en impresos, cartonería y dulces. Comparten una imagen, pero sus materiales y trayectorias son distintos.",
             colorPunto: .purple,
-            fuentes: [
-                FuenteDocumental(periodo: "Actualidad", titulo: "Calaveritas en la ofrenda", detalle: "Concursos literarios y ferias del alfeñique en todo México.", referencia: "Acervo de Tradiciones Mexicanas")
-            ]
+            fuentes: [fuenteCalavera(ReferenciasOfrenda.grabado, periodo: "Diversidad de expresiones")]
         )
     ]
 
+    private static func fuenteCalavera(_ fuente: FuenteCultural, periodo: String) -> FuenteDocumental {
+        FuenteDocumental(periodo: periodo, titulo: fuente.titulo,
+                         detalle: "Publicación institucional. Consultada el 28 de octubre de 2026.",
+                         referencia: fuente.titulo, url: fuente.url)
+    }
 }

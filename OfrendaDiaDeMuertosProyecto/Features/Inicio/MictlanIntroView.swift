@@ -14,7 +14,7 @@ struct MictlanIntroView: View {
     var body: some View {
         MictlanAnimationView(onEntrar: onEntrar)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(AppTheme.background)
+            .fondoAplicacion()
             .ignoresSafeArea()
             .overlay {
                 if esperandoModelo {

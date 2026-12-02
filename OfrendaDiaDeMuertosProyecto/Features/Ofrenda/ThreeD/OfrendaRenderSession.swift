@@ -9,7 +9,7 @@ import UIKit
 import RealityKit
 import OSLog
 
-/// Conserva el visor y el altar preparados durante la navegación; solo cambia su contenedor.
+
 @MainActor
 final class OfrendaRenderSession {
     private let logger = Logger(subsystem: "Tenshi.OfrendaDiaDeMuertosProyecto", category: "OfrendaRenderSession")
@@ -22,7 +22,7 @@ final class OfrendaRenderSession {
     private var gestures: [(UIGestureRecognizer, Bool)] = []
     var isInspecting: Bool { detailHost != nil }
 
-    /// Cada montaje recibe una identidad: desmontar una pantalla anterior no libera la nueva.
+
     func mount(owner: UUID, host: OfrendaRenderHost,
                makeRenderer: () -> (ARView, OfrendaInteractive3DView.Renderer)) -> OfrendaInteractive3DView.Renderer {
         self.owner = owner
@@ -45,6 +45,30 @@ final class OfrendaRenderSession {
         return activeRenderer
     }
 
+
+    func capturarOfrenda() async throws -> UIImage {
+        guard owner != nil, detailHost == nil, let renderer else { throw ErrorCaptura.noDisponible }
+        let id = UUID()
+        return try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            return try await withCheckedThrowingContinuation { continuation in
+                renderer.capturar(id: id) { continuation.resume(with: $0) }
+            }
+        } onCancel: {
+            Task { @MainActor [weak renderer] in renderer?.cancelarCaptura(id: id) }
+        }
+    }
+
+    enum ErrorCaptura: LocalizedError {
+        case noDisponible, fallida
+        var errorDescription: String? {
+            switch self {
+            case .noDisponible: "Espera a que la ofrenda termine de cargar e inténtalo de nuevo."
+            case .fallida: "No se pudo preparar la imagen. Intenta capturar la ofrenda otra vez."
+            }
+        }
+    }
+
     func owns(_ owner: UUID) -> Bool { self.owner == owner }
 
     func unmount(owner: UUID, host: OfrendaRenderHost, discard: Bool) {
@@ -53,7 +77,7 @@ final class OfrendaRenderSession {
         primaryHost = nil
         renderer?.suspend()
         if detailHost == nil, view?.superview === host { view?.removeFromSuperview() }
-        // Un visor independiente (por ejemplo un Preview) no comparte esta caché de sesión.
+ 
         if discard, detailHost == nil {
             renderer?.dispose()
             if let view { OfrendaRenderConfiguration.release(view) }
@@ -74,7 +98,7 @@ final class OfrendaRenderSession {
     }
 
     func cloneElement(nombres: [String]) async throws -> Entity {
-        // Sigue disponible aunque NSCache se vacíe por presión de memoria o segundo plano.
+      
         try await OfrendaAssets.shared.cloneElement(nombres: nombres, from: altar)
     }
 

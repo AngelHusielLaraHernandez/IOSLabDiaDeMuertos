@@ -25,7 +25,7 @@ extension View {
             .tint(AppTheme.accent)
     }
 
-    /// El contenido conserva su superficie morada; el cristal se reserva a controles.
+    
     func ofrendaSurface(cornerRadius: CGFloat = 20) -> some View {
         background(AppTheme.surface.opacity(0.72), in: .rect(cornerRadius: cornerRadius))
             .overlay {
@@ -35,11 +35,12 @@ extension View {
             }
     }
 
-    /// Deja que iOS dibuje el material y la transición de la hoja nativa.
+    
     func ofrendaSheet(detents: Set<PresentationDetent> = [.fraction(0.68), .large]) -> some View {
         presentationDetents(detents)
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(32)
+            .presentationBackground { AppTheme.screenBackground }
             .preferredColorScheme(.dark)
             .tint(AppTheme.accent)
             .foregroundStyle(.white)
@@ -54,6 +55,7 @@ struct GlassIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .font(.body.weight(.semibold))
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)
@@ -76,6 +78,7 @@ struct FlowNavigationBar: View {
             }
             .ofrendaSecondaryAction()
             Spacer()
+            AyudaGuiaContextualButton()
             if let onSalir {
                 Button("Volver a la ofrenda", action: onSalir)
                     .ofrendaSecondaryAction()

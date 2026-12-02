@@ -17,81 +17,104 @@ struct CalaveritasView: View {
     private let colorTextoSecundario = AppTheme.secondaryText
     private let hitos = OfrendaCatalog.historiaCalaveritas
 
+
+    private enum Contenido {
+        static let significado = [
+            "Dulzura con nombre propio",
+            "Las calaveritas de azúcar son figuras comestibles que acercan la imagen de la muerte a la vida cotidiana. Pueden colocarse en una ofrenda o regalarse: el sentido depende del contexto y de la relación entre las personas.",
+            "Un detalle que identifica",
+            "Algunas llevan un nombre en la frente y decoraciones de colores. No representan una amenaza ni exigen que el nombre sea de alguien fallecido; también pueden dedicarse con humor a una persona viva.",
+        ]
+        static let elaboracion = [
+            "El oficio del alfeñique",
+            "El alfeñique es una técnica confitera de tradición hispánica que utiliza azúcar de caña. Los talleres moldean, vacían o trabajan pastas y decoraciones según su receta; no todas las figuras llamadas calaveritas se elaboran de la misma manera.",
+            "Materiales y variantes",
+            "Existen además figuras de amaranto o chocolate, que no deben confundirse con la misma técnica del azúcar. Toluca es una referencia de este oficio, pero también hay producción en otras regiones de México.",
+        ]
+        static let historia = [
+            "Intercambios que transforman la tradición",
+            "La calaverita dulce forma parte de la adaptación de la confitería y de las celebraciones de difuntos. La imagen del cráneo tiene antecedentes diversos, pero no basta para afirmar que una pieza de azúcar actual sea idéntica a una ofrenda antigua. Su historia es distinta de la calaverita literaria, que se escribe en versos.",
+        ]
+    }
+
+    private var textoLectura: String {
+        switch seccionActiva {
+        case 0: TextoLecturaOfrenda.unir(Contenido.significado + Contenido.elaboracion)
+        case 1: TextoLecturaOfrenda.unir(Contenido.historia)
+        case 2: TextoLecturaOfrenda.mapa(para: "Calaveritas")
+        default: TextoLecturaOfrenda.cronologia("Su camino hasta el altar", hitos: hitos)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            ElementSheetHeader(icono: .calaveritas, subtitulo: "Versos y dulces", titulo: "Calaveritas")
-            SheetSectionPicker(secciones: ["Literaria", "De azúcar", "Historia", "Indagar"], seleccion: $seccionActiva)
-            ScrollView {
+            ElementSheetHeader(icono: .calaveritas, subtitulo: "Dulce tradición", titulo: "Calaveritas de azúcar")
+            SheetSectionPicker(secciones: ["Significado", "Historia", "Mapa", "Conocer más"], seleccion: $seccionActiva)
+                .objetivoGuiaContextual("ficha.secciones")
+
+            ControlLecturaView(texto: textoLectura, suspendida: mostrarFuentes)
+                .objetivoGuiaContextual("ficha.voz")
+            SheetReadingContent {
                 VStack(alignment: .leading, spacing: 16) {
                     if seccionActiva == 0 {
-                        // LITERARIA (Texto exacto de tu captura de Figma)
-                        Text("La Calaca jardinera")
+                        // SIGNIFICADO Y SIMBOLISMO
+                        Text(Contenido.significado[0])
                             .font(.title3.weight(.bold))
                             .foregroundColor(.white)
 
-                        Text("La Calaca fue al jardín\ncon su lista y su sombrero;\ndijo: «Aquí vengo por fin,\npero riego lo primero».")
-                            .font(.body)
-                            .foregroundColor(.white.opacity(0.9))
-                            .lineSpacing(5)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 14).fill(colorTarjeta.opacity(0.6)))
-
-                        Text("Entre flores y alegría,\nse olvidó de su misión;\ny al llegar el nuevo día,\nse marchó con un botón.")
-                            .font(.body)
-                            .foregroundColor(.white.opacity(0.9))
-                            .lineSpacing(5)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 14).fill(colorTarjeta.opacity(0.6)))
-
-                        Text("Las calaveritas literarias recuerdan con humor, rima y afecto las aficiones de quienes queremos.")
-                            .font(.footnote)
-                            .foregroundColor(colorTextoSecundario)
-
-                    } else if seccionActiva == 1 {
-                        // DE AZÚCAR
-                        Text("Dulzura con nombre propio")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
-
-                        Text("Elaboradas con azúcar, amaranto o chocolate, las calaveritas decoradas con alfeñique de colores nos invitan a mirar la muerte con cercanía y dulzura.")
+                        Text(Contenido.significado[1])
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
                             .lineSpacing(4)
 
-                        Text("Un detalle lleno de cariño")
+                        Text(Contenido.significado[2])
                             .font(.headline.weight(.bold))
                             .foregroundColor(.white)
                             .padding(.top, 4)
 
-                        Text("Llevan escrito un nombre en la frente y se colocan en el altar o se regalan entre familiares y amigos como símbolo de afecto y memoria.")
+                        Text(Contenido.significado[3])
+                            .font(.body)
+                            .foregroundColor(.white.opacity(0.88))
+                            .lineSpacing(4)
+
+                        Divider().padding(.vertical, 4)
+                  
+                        Text(Contenido.elaboracion[0])
+                            .font(.title3.weight(.bold))
+                            .foregroundColor(.white)
+
+                        Text(Contenido.elaboracion[1])
+                            .font(.body)
+                            .foregroundColor(.white.opacity(0.88))
+                            .lineSpacing(4)
+
+                        Text(Contenido.elaboracion[2])
+                            .font(.headline.weight(.bold))
+                            .foregroundColor(.white)
+                            .padding(.top, 4)
+
+                        Text(Contenido.elaboracion[3])
+                            .font(.body)
+                            .foregroundColor(.white.opacity(0.88))
+                            .lineSpacing(4)
+
+                    } else if seccionActiva == 1 {
+                 
+                        Text(Contenido.historia[0])
+                            .font(.title3.weight(.bold))
+                            .foregroundColor(.white)
+
+                        Text(Contenido.historia[1])
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
                             .lineSpacing(4)
 
                     } else if seccionActiva == 2 {
-                        // HISTORIA
-                        Text("¿De dónde vienen?")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
-
-                        Text("Recordar con una sonrisa es parte esencial del Día de Muertos. Desde el periodo virreinal hasta los impresos del siglo XIX, el arte popular transformó la figura de la calavera en verso y dulce.")
-                            .font(.body)
-                            .foregroundColor(.white.opacity(0.88))
-                            .lineSpacing(4)
-
-                        Text("Así, las familias mexicanas entrelazan el alfeñique artesanal con los versos rimados que celebran las anécdotas de cada persona.")
-                            .font(.body)
-                            .foregroundColor(.white.opacity(0.88))
-                            .lineSpacing(4)
-
+                        MapaElementoView(nombreElemento: "Calaveritas")
                     } else {
-                        // INDAGAR
                         Text("Su camino hasta el altar")
                             .font(.title3.weight(.bold))
                             .foregroundColor(.white)
-
                         VStack(spacing: 12) {
                             ForEach(hitos) { hito in
                                 TarjetaHitoTimeline(hito: hito) {
@@ -99,23 +122,27 @@ struct CalaveritasView: View {
                                 }
                             }
                         }
+                        Button("Ver fuentes documentales") { mostrarFuentes = true }
+                            .ofrendaSecondaryAction()
                     }
-
                 }
                 .padding(.top, 4)
                 .padding(.bottom, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+
             Button { dismiss() } label: {
                 Text(textoBotonCerrar)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
             }
-            .ofrendaPrimaryAction()
+            .ofrendaPrimaryAction().objetivoGuiaContextual("hoja.cerrar")
         }
         .padding(24)
         .sheet(isPresented: $mostrarFuentes) {
-            VistaFuentesElemento(nombreElemento: "Calaveritas", hitos: hitos)
+            VistaFuentesElemento(nombreElemento: "Calaveritas de azúcar", hitos: hitos)
                 .ofrendaSheet()
         }
     }

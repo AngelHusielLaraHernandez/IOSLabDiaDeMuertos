@@ -8,21 +8,26 @@
 import SwiftUI
 
 private enum AppTab: Hashable {
-    case ofrenda, historias, miOfrenda, calaveritas
+    case ofrenda, miOfrenda, social, creditos
 }
 
 struct AppTabsView: View {
+    @StateObject private var guia = GuiaOfrendaStore()
     @State private var renderSession = OfrendaRenderSession()
     @State private var tab: AppTab = .ofrenda
+    @Binding var enlaceSocial: EnlaceOfrendaSocial?
+    @State private var solicitudSocial: SolicitudCompartirSocial?
     @State private var elementoSeleccionado: ElementoOfrenda?
-    @State private var elementosVisitados: Set<String> = []
+    @StateObject private var recorrido = ProgresoRecorridoStore()
+    private var elementosVisitados: Binding<Set<String>> {
+        Binding(get: { recorrido.nombresVisitados }, set: { recorrido.registrar(nombres: $0) })
+    }
     
     // Manager global de las ofrendas
     @StateObject private var ofrendasManager = OfrendasManager()
-    @StateObject private var calaveritasStore = CalaveritasStore()
     
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
-    private let elementos = OfrendaCatalog.elementos
 
     var body: some View {
         TabView(selection: $tab) {
@@ -30,19 +35,18 @@ struct AppTabsView: View {
                 OfrendaPrincipalTabView(
                     renderSession: renderSession,
                     isActive: tab == .ofrenda && scenePhase == .active,
-                    elementosVisitados: $elementosVisitados,
+                    elementosVisitados: elementosVisitados,
                     elementoSeleccionado: $elementoSeleccionado,
                     onPersonalizar: { tab = .miOfrenda },
-                    ofrendas: ofrendasManager.ofrendas
+                    onCompartirSocial: { solicitud in
+                        guia.actualizarDisponibilidad(false)
+                        solicitudSocial = solicitud
+                        tab = .social
+                    },
+                    idOfrenda: ofrendasManager.idModeloPrincipal,
+                    nombrePersona: ofrendasManager.ofrendaPrincipal?.nombre ?? ""
                 )
-            }
-            
-            Tab("Historias", systemImage: "text.book.closed", value: .historias) {
-                HistoriasView(
-                    isActive: tab == .historias && scenePhase == .active,
-                    elementos: elementos,
-                    elementoSeleccionado: $elementoSeleccionado
-                )
+                .id(ofrendasManager.versionPrincipal)
             }
             
             Tab("Mi ofrenda", systemImage: "heart", value: .miOfrenda) {
@@ -52,18 +56,38 @@ struct AppTabsView: View {
                     onSalir: { tab = .ofrenda }
                 )
             }
-            Tab("Calaveritas", systemImage: "pencil.and.outline", value: .calaveritas) {
-                CalaveritasLiterariasView(
-                    isActive: tab == .calaveritas && scenePhase == .active,
-                    onPersonalizar: { tab = .miOfrenda }
-                )
+            Tab("Social", systemImage: "person.2", value: .social) {
+                SocialView(renderSession: renderSession, isActive: tab == .social && scenePhase == .active,
+                           enlacePendiente: $enlaceSocial, solicitudCompartir: $solicitudSocial)
+            }
+            Tab("Créditos", systemImage: "person.3", value: .creditos) {
+                CreditosView {
+                    guia.actualizarDisponibilidad(false)
+                    guia.repetir()
+                    tab = .ofrenda
+                }
             }
         }
+        .accessibilityHidden(guia.activa && guia.altarDisponible)
+        .overlayPreferenceValue(ObjetivosGuiaPreference.self) { objetivos in
+            GeometryReader { geometria in
+                if let paso = guia.paso, guia.altarDisponible, tab == .ofrenda, scenePhase == .active,
+                   let ancla = objetivos[paso] ?? objetivos[.explorar] {
+                    GuiaInicialOverlay(paso: paso, objetivo: geometria[ancla], pantalla: geometria.size, guia: guia)
+                }
+            }
+        }
+        .environmentObject(guia)
         // 1. INYECTAMOS EL MANAGER A TODA LA APP
         .environmentObject(ofrendasManager)
-        .environmentObject(calaveritasStore)
+        .onChange(of: enlaceSocial, initial: true) { _, enlace in
+            if enlace != nil {
+                guia.actualizarDisponibilidad(false)
+                tab = .social
+            }
+        }
         .onChange(of: elementoSeleccionado?.id) { _, id in
-            if let id { elementosVisitados.insert(id) }
+            if let id { recorrido.visitar(nombre: id) }
         }
         .tint(AppTheme.accent)
         .preferredColorScheme(.dark)
@@ -71,49 +95,48 @@ struct AppTabsView: View {
             TarjetaDetalleElementoView(
                 elemento: elemento,
                 renderSession: renderSession,
-                // Usamos la ofrenda principal/didáctica para el detalle global
-                fotosMarcos: FotosMarcosStore(idOfrenda: UUID(uuidString: "00000000-0000-0000-0000-000000000000")!),
-                textoBotonCerrar: tab == .historias ? "Volver a historias" : "Volver a la ofrenda"
+                // El detalle del altar usa las fotos de la misma ofrenda que se está mostrando.
+                fotosMarcos: FotosMarcosStore(idOfrenda: ofrendasManager.idModeloPrincipal),
+                textoBotonCerrar: "Volver a la ofrenda"
             )
-            .ofrendaSheet(detents: [.fraction(0.82), .large])
+            .ofrendaSheet(detents: dynamicTypeSize.isAccessibilitySize ? [.large] : [.fraction(0.82), .large])
         }
     }
 }
 
-// MARK: - Pestaña principal con selector de ofrendas
+// MARK: - Altar elegido desde Mi ofrenda
 
 private struct OfrendaPrincipalTabView: View {
-    static let didacticID = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
-
+    @EnvironmentObject private var manager: OfrendasManager
     let renderSession: OfrendaRenderSession
     let isActive: Bool
     @Binding var elementosVisitados: Set<String>
     @Binding var elementoSeleccionado: ElementoOfrenda?
     let onPersonalizar: () -> Void
-    let ofrendas: [PersonalizacionOfrenda]
+    let onCompartirSocial: (SolicitudCompartirSocial) -> Void
+    let nombrePersona: String
 
-    @State private var idSeleccionada: UUID? = nil // nil = ofrenda general/didáctica
     @State private var elementosStore: ElementosOfrendaStore
     @State private var fotosMarcos: FotosMarcosStore
-    @State private var nombrePersona: String = ""
-
-    private let elementos = OfrendaCatalog.elementos
+    private let elementos = OfrendaCatalog.elementosDelAltar
 
     init(renderSession: OfrendaRenderSession,
          isActive: Bool,
          elementosVisitados: Binding<Set<String>>,
          elementoSeleccionado: Binding<ElementoOfrenda?>,
          onPersonalizar: @escaping () -> Void,
-         ofrendas: [PersonalizacionOfrenda]) {
+         onCompartirSocial: @escaping (SolicitudCompartirSocial) -> Void,
+         idOfrenda: UUID,
+         nombrePersona: String) {
         self.renderSession = renderSession
         self.isActive = isActive
         self._elementosVisitados = elementosVisitados
         self._elementoSeleccionado = elementoSeleccionado
         self.onPersonalizar = onPersonalizar
-        self.ofrendas = ofrendas
-        let didactic = Self.didacticID
-        _elementosStore = State(initialValue: ElementosOfrendaStore(idOfrenda: didactic))
-        _fotosMarcos = State(initialValue: FotosMarcosStore(idOfrenda: didactic))
+        self.onCompartirSocial = onCompartirSocial
+        self.nombrePersona = nombrePersona
+        _elementosStore = State(initialValue: ElementosOfrendaStore(idOfrenda: idOfrenda))
+        _fotosMarcos = State(initialValue: FotosMarcosStore(idOfrenda: idOfrenda))
     }
 
     var body: some View {
@@ -123,82 +146,30 @@ private struct OfrendaPrincipalTabView: View {
             fotosMarcos: fotosMarcos,
             seleccionElementos: elementosStore.configuracion,
             nombrePersona: nombrePersona,
+            perfil: manager.ofrendaPrincipal,
+            onGuardarIdentidad: { configuracion in
+                guard var perfil = manager.ofrendaPrincipal else { return true }
+                perfil.aplicarRetratos(configuracion)
+                return manager.actualizarOfrenda(perfil, actualizarModelo: false)
+            },
             isActive: isActive,
             elementosVisitados: $elementosVisitados,
             elementoSeleccionado: $elementoSeleccionado,
-            onPersonalizar: onPersonalizar
+            onPersonalizar: onPersonalizar,
+            onCompartirSocial: onCompartirSocial
         )
-        // Selector flotante en la esquina superior derecha
-        .overlay(alignment: .topTrailing) {
-            selectorDeOfrenda
-                .padding(.top, 80)      // <-- Ajusta este valor si necesitas bajarlo o subirlo más
-                .padding(.trailing, 20)
-        }
-        .task {
-            await elementosStore.cargar()
-        }
-        .onChange(of: idSeleccionada) { _, _ in
-            aplicarSeleccion()
-        }
-        // Mantenemos la validación de elementos ocultos
+        .task { await elementosStore.cargar() }
         .onChange(of: elementosStore.configuracion) { _, seleccion in
             if let elementoSeleccionado, !seleccion.muestra(elemento: elementoSeleccionado.nombre) {
                 self.elementoSeleccionado = nil
             }
         }
-        // Mantenemos la alerta de errores del Store
         .alert("Selección de la ofrenda", isPresented: Binding(
             get: { elementosStore.mensajeError != nil },
             set: { if !$0 { elementosStore.mensajeError = nil } }
         )) {
             Button("Volver a guardar") { elementosStore.reintentarGuardado() }
             Button("Entendido", role: .cancel) { elementosStore.mensajeError = nil }
-        } message: {
-            Text(elementosStore.mensajeError ?? "")
-        }
-    }
-
-    private var selectorDeOfrenda: some View {
-        Menu {
-            Button {
-                idSeleccionada = nil
-            } label: {
-                Label("Ofrenda general", systemImage: idSeleccionada == nil ? "checkmark" : "square.stack")
-            }
-            
-            if !ofrendas.isEmpty {
-                Divider()
-                ForEach(ofrendas) { ofrenda in
-                    Button {
-                        idSeleccionada = ofrenda.id
-                    } label: {
-                        Label(ofrenda.nombre.isEmpty ? "Ofrenda sin nombre" : ofrenda.nombre,
-                              systemImage: idSeleccionada == ofrenda.id ? "checkmark" : "person.crop.circle")
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "rectangle.stack.badge.person.crop")
-                .font(.title3)
-                .padding(12)
-                .background(.ultraThinMaterial, in: .circle)
-                .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 2)
-        }
-        .accessibilityLabel("Cambiar de ofrenda")
-    }
-
-    private func aplicarSeleccion() {
-        let id = idSeleccionada ?? Self.didacticID
-        elementosStore = ElementosOfrendaStore(idOfrenda: id)
-        fotosMarcos = FotosMarcosStore(idOfrenda: id)
-        
-        if let id = idSeleccionada,
-           let ofrenda = ofrendas.first(where: { $0.id == id }) {
-            nombrePersona = ofrenda.nombre
-        } else {
-            nombrePersona = ""
-        }
-        
-        Task { await elementosStore.cargar() }
+        } message: { Text(elementosStore.mensajeError ?? "") }
     }
 }

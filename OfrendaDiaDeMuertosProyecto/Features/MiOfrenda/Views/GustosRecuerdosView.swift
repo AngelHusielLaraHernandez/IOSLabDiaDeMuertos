@@ -1,13 +1,19 @@
+//
+//  ListaMisOfrendasView.swift
+//  OfrendaDiaDeMuertosProyecto
+//
+//  Created by Adolfo G on 21/10/26.
+//
+
 import SwiftUI
 
 struct GustosRecuerdosView: View {
     @Binding var personalizacion: PersonalizacionOfrenda
-    let elementosStore: ElementosOfrendaStore          // NUEVO
+    let elementosStore: ElementosOfrendaStore
     let onContinuar: () -> Void
     let onVolver: () -> Void
     let onSalir: () -> Void
 
-    private let colorFondo = AppTheme.background
     private let colorTarjeta = AppTheme.surface
     private let colorAcento = AppTheme.accent
     private let colorTextoSec = AppTheme.secondaryText
@@ -45,18 +51,8 @@ struct GustosRecuerdosView: View {
                 .background(RoundedRectangle(cornerRadius: 16).fill(colorTarjeta.opacity(0.75)))
                 .padding(.horizontal, 24)
 
-                // Música
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("SU MÚSICA O CANCIÓN FAVORITA (OPCIONAL)")
-                        .font(.caption.weight(.bold)).tracking(0.6)
-                        .foregroundColor(colorAcento)
-                    TextField("Por ejemplo, Cielito Lindo", text: $personalizacion.musicaFavorita)
-                        .font(.title3).foregroundColor(.white)
-                        .textInputAutocapitalization(.sentences)
-                }
-                .padding(16)
-                .background(RoundedRectangle(cornerRadius: 16).fill(colorTarjeta.opacity(0.75)))
-                .padding(.horizontal, 24)
+                Text("La comida, las aficiones y los recuerdos se comparten entre las personas de esta ofrenda. La música se configura en cada retrato.")
+                    .font(.subheadline).foregroundStyle(AppTheme.secondaryText).padding(.horizontal, 24)
 
                 // Pasatiempos
                 VStack(alignment: .leading, spacing: 12) {
@@ -127,7 +123,7 @@ struct GustosRecuerdosView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(colorFondo.ignoresSafeArea())
+        .fondoAplicacion()
         .preferredColorScheme(.dark)
         .task {
             await elementosStore.cargar()
@@ -138,7 +134,6 @@ struct GustosRecuerdosView: View {
         }
     }
 
-    // MARK: - Sincronización
 
     private func toggleAficion(_ aficion: Aficion) {
         if personalizacion.aficiones.contains(aficion.nombre) {
@@ -159,8 +154,7 @@ struct GustosRecuerdosView: View {
         }
     }
 
-    /// Al abrir la vista por primera vez, refleja qué elementos están visibles
-    /// (compatibilidad con ofrendas guardadas antes del cambio).
+
     private func sincronizarAficionesDesdeElementos() {
         for aficion in Aficion.todas where !aficion.grupos.isEmpty {
             let todosVisibles = aficion.grupos.allSatisfy { elementosStore.configuracion.muestra($0) }

@@ -11,16 +11,18 @@ import RealityKit
 import QuartzCore
 import simd
 
-/// Un ejemplar real de la ofrenda para observarlo dentro de su tarjeta.
+
 struct Elemento3DView: View {
     let elemento: ElementoOfrenda
     let fotosMarcos: FotosMarcosStore
     let renderSession: OfrendaRenderSession
+    var isActive = true
     @State private var estado: ModelLoadState = .loading
     @State private var giroAutomatico = true
     @State private var resetToken = 0
     @State private var errorFoto: String?
     @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
 
     private var marco: MarcoOfrenda {
@@ -37,7 +39,7 @@ struct Elemento3DView: View {
                 fotos: fotosMarcos.fotos,
                 giroAutomatico: giroAutomatico,
                 reducirMovimiento: reducirMovimiento,
-                isActive: scenePhase == .active,
+                isActive: isActive && scenePhase == .active,
                 resetToken: resetToken,
                 onLoad: { estado = $0 },
                 onGirar: { giroAutomatico = false },
@@ -59,11 +61,17 @@ struct Elemento3DView: View {
                         Button {
                             giroAutomatico.toggle()
                         } label: {
-                            Label(giroAutomatico ? "Pausar giro" : "Reanudar giro", systemImage: giroAutomatico ? "pause.fill" : "play.fill")
-                                .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 12).frame(minHeight: 44)
+                            if dynamicTypeSize.isAccessibilitySize {
+                                Image(systemName: giroAutomatico ? "pause.fill" : "play.fill")
+                                    .font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44)
+                            } else {
+                                Label(giroAutomatico ? "Pausar giro" : "Reanudar giro", systemImage: giroAutomatico ? "pause.fill" : "play.fill")
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, 12).frame(minHeight: 44)
+                            }
                         }
                         .buttonStyle(.glass)
+                        .accessibilityLabel(giroAutomatico ? "Pausar giro" : "Reanudar giro")
                     }
                     Spacer(minLength: 0)
                     GlassIconButton(systemImage: "arrow.counterclockwise", label: "Restablecer objeto 3D") {
@@ -238,7 +246,6 @@ private struct VisorObjeto3D: UIViewRepresentable {
                     loaded = true
                     applyPose()
                     updateAnimation()
-                    // Permite publicar la escena y el indicador antes de anunciar que está lista.
                     await Task.yield()
                     try Task.checkCancellation()
                     guard generation == requestID else { return }
@@ -251,6 +258,7 @@ private struct VisorObjeto3D: UIViewRepresentable {
 
         func updateAnimation() {
             let visible = isActive && view?.window != nil
+            view?.isHidden = !visible
             if let view, let anchor {
                 let attached = view.scene.anchors.contains { $0 === anchor }
                 if visible && !attached { view.scene.addAnchor(anchor) }
@@ -277,7 +285,7 @@ private struct VisorObjeto3D: UIViewRepresentable {
             guard let view, view.bounds.height > 0 else { return }
             let aspect = Float(view.bounds.width / view.bounds.height)
             let distance = Objeto3DInspectionState.distancia(radio: radius, aspecto: aspect) * state.zoom
-            // Un poco por encima del centro deja espacio para los controles de cristal.
+
             let target: SIMD3<Float> = [0, -0.16, 0]
             camera.look(at: target, from: target + [0, 0.04, distance], relativeTo: nil)
         }
@@ -299,6 +307,7 @@ private struct VisorObjeto3D: UIViewRepresentable {
 
         func dispose() {
             generation = UUID()
+            view?.isHidden = false
             if let view {
                 gestures.forEach { view.removeGestureRecognizer($0) }
                 if let anchor { view.scene.removeAnchor(anchor) }

@@ -13,7 +13,6 @@ struct SugerenciasOfrendaView: View {
     let onVolver: () -> Void
     let onSalir: () -> Void
 
-    private let colorFondo = AppTheme.background
     private let colorTarjeta = AppTheme.surface
     private let colorAcento = AppTheme.accent
     private let colorTextoSec = AppTheme.secondaryText
@@ -29,12 +28,12 @@ struct SugerenciasOfrendaView: View {
                         .foregroundColor(colorAcento)
                     Text("Ideas para su ofrenda.")
                         .font(.system(size: 34, weight: .bold)).foregroundColor(.white)
-                    Text("Para \(personalizacion.nombre) · Tú decides qué conservar.")
+                    Text("Para \(personalizacion.nombresResumen) · Tú decides qué conservar.")
                         .font(.subheadline).foregroundColor(colorTextoSec)
                 }
                 .padding(.horizontal, 24)
 
-                // Bloque 1: elementos básicos
+                
                 VStack(alignment: .leading, spacing: 12) {
                     Text("PARA RECIBIRLE")
                         .font(.caption.weight(.bold)).tracking(0.6)
@@ -50,7 +49,7 @@ struct SugerenciasOfrendaView: View {
                 .background(RoundedRectangle(cornerRadius: 20).fill(colorTarjeta.opacity(0.75)))
                 .padding(.horizontal, 24)
 
-                // Comida favorita
+         
                 if !personalizacion.comidaFavorita.isEmpty {
                     TarjetaSugerencia(
                         icono: .comida,
@@ -61,18 +60,18 @@ struct SugerenciasOfrendaView: View {
                     .padding(.horizontal, 24)
                 }
 
-                // Música o canción favorita
-                if !personalizacion.musicaFavorita.isEmpty {
+
+                if !personalizacion.musicaResumen.isEmpty {
                     TarjetaSugerencia(
                         icono: .musica,
-                        titulo: "\(personalizacion.musicaFavorita)",
+                        titulo: "\(personalizacion.musicaResumen)",
                         razon: "Para hacer sonar la música que alegraba sus días.",
                         colorTarjeta: colorTarjeta, colorTextoSec: colorTextoSec
                     )
                     .padding(.horizontal, 24)
                 }
 
-                // Aficiones
+        
                 ForEach(Array(personalizacion.aficiones).sorted(), id: \.self) { aficion in
                     TarjetaSugerencia(
                         icono: iconoPara(aficion),
@@ -107,7 +106,7 @@ struct SugerenciasOfrendaView: View {
                 .padding(.horizontal, 24).padding(.bottom, 24)
             }
         }.recortaIlustraciones()
-        .background(colorFondo.ignoresSafeArea())
+        .fondoAplicacion()
         .preferredColorScheme(.dark)
     }
 

@@ -30,6 +30,9 @@ source = f'path = {NAME};'
 if text.count(source) != 1:
     sys.exit('La plantilla cambió: no se encontró una única carpeta de código compartido.')
 text = text.replace(source, f'path = "../{NAME}";')
+
+for fichero in ("HanalPixan-Info.plist", "HanalPixan.entitlements"):
+    text = text.replace(f"= {fichero};", f'= "../{fichero}";')
 text = re.sub(r'\bobjectVersion = \d+;', 'objectVersion = 77;', text)
 text = re.sub(r'\bpreferredProjectObjectVersion = \d+;', 'preferredProjectObjectVersion = 77;', text)
 text = re.sub(r'\bIPHONEOS_DEPLOYMENT_TARGET = [^;]+;', f'IPHONEOS_DEPLOYMENT_TARGET = {args.ios_minimo};', text)

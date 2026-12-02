@@ -23,10 +23,11 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
     let onSeleccionarMarco: (MarcoOfrenda) -> Void
     let onErrorFoto: (String) -> Void
 
-    /// Si quieres que se siga viendo la pared café detrás del altar, cambia esto a `false`
+
     var ocultarParedDeFondo: Bool = true
     var configuracionMarcos = ConfiguracionMarcos()
     var seleccionElementos = ConfiguracionElementosOfrenda()
+    var isActive = true
     var isObscured = false
     var renderSession: OfrendaRenderSession?
 
@@ -34,12 +35,13 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {
         let host = OfrendaRenderHost()
-        context.coordinator.mount(self, in: host)
+        context.coordinator.update(self, in: host)
         return host
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        context.coordinator.update(self)
+        guard let host = view as? OfrendaRenderHost else { return }
+        context.coordinator.update(self, in: host)
     }
 
     static func dismantleUIView(_ view: UIView, coordinator: Coordinator) {
@@ -49,7 +51,6 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         coordinator.unmount(from: host)
     }
 
-    /// Puente de un montaje SwiftUI. El motor y la escena pertenecen a la sesión compartida.
     @MainActor
     final class Coordinator {
         private let owner = UUID()
@@ -62,7 +63,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             self.session = session ?? OfrendaRenderSession()
         }
 
-        func mount(_ parent: OfrendaInteractive3DView, in host: OfrendaRenderHost) {
+        private func mount(_ parent: OfrendaInteractive3DView, in host: OfrendaRenderHost) {
             let renderer = session.mount(owner: owner, host: host) {
                 let renderer = Renderer(parent: parent, session: session)
                 let view = OfferingInteractiveARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
@@ -79,9 +80,12 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             renderer.bind(to: parent, newOwner: true)
         }
 
-        func update(_ parent: OfrendaInteractive3DView) {
-            guard session.owns(owner) else { return }
-            renderer?.bind(to: parent, newOwner: false)
+        func update(_ parent: OfrendaInteractive3DView, in host: OfrendaRenderHost) {
+            if session.owns(owner) {
+                renderer?.bind(to: parent, newOwner: false)
+            } else if parent.isActive {
+                mount(parent, in: host)
+            }
         }
 
         private func hostDidChange() {
@@ -133,6 +137,18 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         private var seleccionElementos = ConfiguracionElementosOfrenda()
         private let elementVisibility = OfrendaElementVisibility()
         private var candleLights: [PointLight] = []
+        private struct CapturaPendiente {
+            let id: UUID
+            let orientation: simd_quatf
+            let position: SIMD3<Float>
+            let cameraTransform: Transform
+            let interactionEnabled: Bool
+            let completion: (Result<UIImage, Error>) -> Void
+        }
+        private var capturaPendiente: CapturaPendiente?
+        private var tareaCaptura: Task<Void, Never>?
+        private var tiempoLimiteCaptura: Task<Void, Never>?
+
 
         private var yaw: Float = 0
         private var pitch: Float = 0
@@ -159,6 +175,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
 
         func bind(to parent: OfrendaInteractive3DView, newOwner: Bool) {
             if newOwner {
+                cancelarCaptura()
                 cancelFocus()
                 previousFraming = nil
                 pendingPublication?.cancel()
@@ -177,7 +194,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             reduceMotion = parent.reduceMotion
             onSeleccionarMarco = parent.onSeleccionarMarco
             photoFrames.onError = parent.onErrorFoto
-            setObscured(parent.isObscured)
+            setObscured(parent.isObscured || !parent.isActive)
             setConfiguracion(parent.configuracionMarcos)
             setSeleccion(parent.seleccionElementos)
             setFotos(parent.fotosMarcos)
@@ -196,7 +213,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             notifyLoadState()
         }
 
-        /// Retira el altar de la escena sin destruir mallas, texturas ni el motor de RealityKit.
+
         func suspend() {
             setObscured(true)
             cancelFocus()
@@ -217,7 +234,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
 
         private func notifyLoadState() {
             guard notifiedLoadState != loadState else { return }
-            // La nueva pantalla recibe ready cuando el visor ya tiene ventana, tamaño y escena.
+          
             if loadState == .ready {
                 guard !isObscured, let view, view.window != nil,
                       view.bounds.width > 0, view.bounds.height > 0 else { return }
@@ -244,7 +261,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             camera.camera.fieldOfViewInDegrees = 47
             anchor.addChild(camera)
 
-            // Iluminación original de tu OfrendaModelView
+     
             let key = DirectionalLight()
             key.light.intensity = 1100
             key.light.color = UIColor(red: 1, green: 0.94, blue: 0.86, alpha: 1)
@@ -276,7 +293,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             view.scene.addAnchor(anchor)
             sceneAnchor = anchor
 
-            // Gestos interactivos (1 dedo girar, 2 dedos mover, pellizcar zoom, doble toque reset)
+
             let rotate = UIPanGestureRecognizer(target: self, action: #selector(rotate(_:)))
             rotate.maximumNumberOfTouches = 1
             let pan = UIPanGestureRecognizer(target: self, action: #selector(move(_:)))
@@ -330,6 +347,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         }
 
         func dispose() {
+            cancelarCaptura()
             pendingLoadNotification?.cancel()
             pendingLoadNotification = nil
             onLoad = { _ in }
@@ -360,15 +378,15 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
 
         func applyVisibility() {
             let obscured = requestedObscured || renderSession?.isInspecting == true
-            guard isObscured != obscured, let view, let sceneAnchor else { return }
+            guard isObscured != obscured, let sceneAnchor else { return }
             isObscured = obscured
+            sceneAnchor.isEnabled = !obscured
             if obscured {
+                cancelarCaptura()
                 cancelFocus()
                 pendingPublication?.cancel()
                 pendingPublication = nil
-                view.scene.removeAnchor(sceneAnchor)
             } else {
-                view.scene.addAnchor(sceneAnchor)
                 updateCamera()
                 notifyLoadState()
             }
@@ -403,7 +421,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         }
 
         @objc private func selectFrame(_ gesture: UITapGestureRecognizer) {
-            guard !isObscured, gesture.state == .ended, focusTask == nil, let view,
+            guard !isObscured, capturaPendiente == nil, gesture.state == .ended, focusTask == nil, let view,
                   let marco = photoFrames.frame(at: gesture.location(in: view), in: view, camera: camera) else { return }
             onSeleccionarMarco(marco)
         }
@@ -441,7 +459,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             var nuevasPosiciones: [String: CGPoint] = [:]
             let centro = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
             for (nombre, nodos) in gruposAncla {
-                // Un solo rótulo por categoría, ligado a la instancia más cercana al centro.
+    
                 let candidatos = nodos.compactMap { nodo -> (Entity, CGPoint)? in
                     let worldPos = nodo.position(relativeTo: nil)
                     let cameraSpace = camera.convert(position: worldPos, from: nil)
@@ -471,12 +489,12 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
                 self?.publishViewport?(state)
             }
             pendingPublication = publication
-            // Publica fuera de layoutSubviews; el altar es estático y solo cambia con gestos/resize.
+
             DispatchQueue.main.async(execute: publication)
         }
 
         private func addCandleLights(in entity: Entity) {
-            // El simulador conserva las llamas emisivas; evita luces por píxel extra.
+
             #if !targetEnvironment(simulator)
             for name in ["llama__01", "llama__04", "llama__09"] {
                 guard let flame = entity.findEntity(named: name) else { continue }
@@ -512,10 +530,71 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         func resize() {
             guard let view else { return }
             if view.bounds.size != previousSize {
+                cancelarCaptura()
                 previousSize = view.bounds.size
                 updateCamera()
             }
             notifyLoadState()
+        }
+
+
+        func capturar(id: UUID, completion: @escaping (Result<UIImage, Error>) -> Void) {
+            guard capturaPendiente == nil, loadState == .ready, !isObscured, focusTask == nil,
+                  let view, view.window != nil, view.bounds.width > 0, view.bounds.height > 0 else {
+                completion(.failure(OfrendaRenderSession.ErrorCaptura.noDisponible))
+                return
+            }
+            capturaPendiente = CapturaPendiente(
+                id: id, orientation: pivot.orientation, position: pivot.position,
+                cameraTransform: camera.transform, interactionEnabled: view.isUserInteractionEnabled,
+                completion: completion
+            )
+            view.isUserInteractionEnabled = false
+            pivot.orientation = OfrendaCaptureFraming.orientation
+            pivot.position = .zero
+            let distance = OfrendaCaptureFraming.distance(
+                extents: extents, aspect: Float(view.bounds.width / view.bounds.height)
+            )
+            camera.look(at: .zero, from: [0, 0, distance], relativeTo: nil)
+            tareaCaptura = Task { @MainActor [weak self, weak view] in
+
+                do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+                guard let self, let view, self.capturaPendiente?.id == id else { return }
+                view.snapshot(saveToHDR: false) { [weak self] image in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        if let image {
+                            self.finalizarCaptura(id: id, resultado: .success(image))
+                        } else {
+                            self.finalizarCaptura(id: id, resultado: .failure(OfrendaRenderSession.ErrorCaptura.fallida))
+                        }
+                    }
+                }
+            }
+            tiempoLimiteCaptura = Task { @MainActor [weak self] in
+                do { try await Task.sleep(for: .seconds(8)) } catch { return }
+                self?.finalizarCaptura(id: id, resultado: .failure(OfrendaRenderSession.ErrorCaptura.fallida))
+            }
+        }
+
+        func cancelarCaptura(id: UUID? = nil) {
+            guard let pendiente = capturaPendiente, id == nil || pendiente.id == id else { return }
+            finalizarCaptura(id: pendiente.id, resultado: .failure(CancellationError()))
+        }
+
+        private func finalizarCaptura(id: UUID, resultado: Result<UIImage, Error>) {
+            guard let pendiente = capturaPendiente, pendiente.id == id else { return }
+            capturaPendiente = nil
+            tareaCaptura?.cancel()
+            tareaCaptura = nil
+            tiempoLimiteCaptura?.cancel()
+            tiempoLimiteCaptura = nil
+            pivot.orientation = pendiente.orientation
+            pivot.position = pendiente.position
+            camera.transform = pendiente.cameraTransform
+            view?.isUserInteractionEnabled = pendiente.interactionEnabled
+            proyectarBotonesEnPantalla()
+            pendiente.completion(resultado)
         }
 
         func reset() {
@@ -548,7 +627,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             }
             let finalZoom = OfrendaCameraPolicy.focusZoom(from: zoomFactor)
             let worldPoint = node.position(relativeTo: nil)
-            // Deja el objeto por encima de la hoja de media pantalla.
+    
             let verticalOffset = cameraDistance(zoom: finalZoom) * tan(Float(47) * .pi / 360) * 0.5
             let target = worldPoint - SIMD3<Float>(0, verticalOffset, 0)
             animateCamera(zoom: finalZoom, target: target, duration: 0.36) { [weak self] in
@@ -607,7 +686,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         }
 
         private func updateCamera() {
-            guard !isObscured, view != nil else { return }
+            guard !isObscured, capturaPendiente == nil, view != nil else { return }
             let distance = cameraDistance(zoom: zoomFactor)
             pivot.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0]) * simd_quatf(angle: pitch, axis: [1, 0, 0])
             pivot.position = offset
@@ -660,7 +739,7 @@ private final class OfferingInteractiveARView: ARView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         guard window != nil else { return }
-        // Se configura al montar el visor; no se renegocia en cada layout.
+
         contentScaleFactor = min(max(traitCollection.displayScale, 1), 2)
     }
 }

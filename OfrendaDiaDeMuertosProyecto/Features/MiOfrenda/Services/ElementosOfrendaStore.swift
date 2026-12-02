@@ -8,12 +8,12 @@
 import Foundation
 import Observation
 
-/// Una selección compartida por el editor, Mi ofrenda y la pantalla principal.
+
 @MainActor @Observable
 final class ElementosOfrendaStore {
     let idOfrenda: UUID
     
-    //static let shared = ElementosOfrendaStore()
+
     
     private(set) var configuracion = ConfiguracionElementosOfrenda()
     private(set) var cargando = false
@@ -24,29 +24,23 @@ final class ElementosOfrendaStore {
     private var escritura: Task<Void, Never>?
     private let archivos: ArchivoElementosOfrenda
 
-    //init(archivo: URL? = nil) { archivos = ArchivoElementosOfrenda(archivo: archivo) }
 
-    
-    // 2. Modificamos el init para recibir el UUID
-        init(idOfrenda: UUID) {
-            self.idOfrenda = idOfrenda
-            
-            // 3. Calculamos la ruta única para el JSON de los objetos 3D de ESTA ofrenda
-            let urlArchivo: URL = {
-                let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-                return applicationSupport.appendingPathComponent("OfrendaPersonalizada").appendingPathComponent("\(idOfrenda.uuidString)_elementos.json")
-            }()
-            
-       
-            self.archivos = ArchivoElementosOfrenda(archivo: urlArchivo)
-            
-            
-            Task {
-                await self.cargar()
-            }
-        }
-    
-    
+    init(idOfrenda: UUID) {
+        self.idOfrenda = idOfrenda
+        self.archivos = ArchivoElementosOfrenda(archivo: Self.ruta(idOfrenda: idOfrenda))
+    }
+
+    private static func ruta(idOfrenda: UUID) -> URL {
+        URL.applicationSupportDirectory.appendingPathComponent("OfrendaPersonalizada", isDirectory: true)
+            .appendingPathComponent("\(idOfrenda.uuidString)_elementos.json")
+    }
+
+    static func configuracionGuardada(idOfrenda: UUID) async throws -> ConfiguracionElementosOfrenda {
+        let archivo = ArchivoElementosOfrenda(archivo: ruta(idOfrenda: idOfrenda))
+        guard let datos = try await archivo.cargar() else { return ConfiguracionElementosOfrenda() }
+        return try JSONDecoder().decode(ConfiguracionElementosOfrenda.self, from: datos)
+    }
+
     func cargar() async {
         guard !haCargado, !cargando else { return }
         cargando = true
@@ -98,7 +92,7 @@ final class ElementosOfrendaStore {
     }
 }
 
-/// Serializa las escrituras atómicas y rechaza una revisión antigua que llegue tarde.
+
 private actor ArchivoElementosOfrenda {
     private let archivo: URL?
     private var ultimaRevision = 0
