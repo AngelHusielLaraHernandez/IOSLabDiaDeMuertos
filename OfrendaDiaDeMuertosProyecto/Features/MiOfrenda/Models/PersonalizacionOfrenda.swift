@@ -16,6 +16,7 @@ struct PersonalizacionOfrenda: Identifiable, Codable, Equatable {
     var musicaFavorita: String = ""
     var aficiones: Set<String> = []
     var recuerdoCompartido: String = ""
+    var tituloRecibido: String? = nil
     
 
     var estaCompleta: Bool {
@@ -25,7 +26,11 @@ struct PersonalizacionOfrenda: Identifiable, Codable, Equatable {
     }
     
 
-    var nombresResumen: String { retratos?.nombresCortos.isEmpty == false ? retratos!.nombresCortos : IdentidadRetrato.primerNombre(de: nombre) }
+    var nombresResumen: String {
+        if let tituloRecibido { return tituloRecibido }
+        if let nombres = retratos?.nombresCortos, !nombres.isEmpty { return nombres }
+        return IdentidadRetrato.primerNombre(de: nombre)
+    }
     var musicaResumen: String {
         guard let retratos else { return musicaFavorita }
         return retratos.visibles.map { marco in
@@ -90,6 +95,5 @@ enum PasoPersonalizacion {
     case ajusteFoto
     case gustos
     case sugerencias
-    case elementos
     case resultado
 }

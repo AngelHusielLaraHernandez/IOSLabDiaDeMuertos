@@ -58,7 +58,7 @@ Al abrir la app vemos una entrada animada al Mictlán, hecha con HTML, CSS, SVG 
 
 Tenemos **13 grupos físicos del altar**: Flores, Retrato, Velas, Papel, Agua y sal, Calaveritas de azúcar, Pan, Comida, Caña de azúcar, Frutas, Incienso, Cigarro y Tequila. Los ocho primeros pertenecen a la vista general. Los cinco últimos aparecen al acercar la cámara a un factor de 0.9 o menor, si su objeto está en el encuadre y cabe su etiqueta.
 
-Cada grupo tiene su tarjeta. Doce utilizan **Historia, Significado, Conocer más y Mapa**. Calaveritas de azúcar tiene **Significado, Historia, Mapa y Conocer más**; Significado incluye también la elaboración. Las calaveritas literarias tienen una ficha independiente en Historias con **Ejemplo, Origen, Estructura y Conocer más**, sin otro objeto 3D.
+Cada grupo tiene su tarjeta. Doce utilizan **Historia, Significado y Conocer más**. Calaveritas de azúcar tiene **Significado, Historia y Conocer más**; Significado incluye también la elaboración. Las calaveritas literarias tienen una ficha independiente en Historias con **Ejemplo, Origen, Estructura y Conocer más**, sin otro objeto 3D.
 
 La personalización es opcional para recorrer la aplicación. Si decidimos entrar a ese flujo, la interfaz permite conservar la foto de ejemplo y pide nombre para continuar desde el retrato, y una comida favorita para pasar de gustos a sugerencias. Las aficiones y el recuerdo compartido complementan esa información.
 
@@ -256,7 +256,6 @@ OfrendaDiaDeMuertosProyecto/
 │   │           ├── ListaMisOfrendasView.swift
 │   │           ├── OfrendaPersonalizadaFlowView.swift
 │   │           ├── PersonalizarRetratoView.swift
-│   │           ├── PersonalizarElementosView.swift
 │   │           ├── AjusteFotoView.swift
 │   │           ├── GustosRecuerdosView.swift
 │   │           ├── SugerenciasOfrendaView.swift
@@ -406,7 +405,7 @@ Ese es el Canvas que debemos abrir para revisar la interfaz con el modelo real. 
 
 Es el punto donde se unen Ofrenda, Historias, Mi ofrenda, Calaveritas y Créditos. El enum privado `AppTab` identifica las cinco pestañas sin depender del texto que ve el usuario. Conserva también `GuiaOfrendaStore`, que se comparte por el entorno. La guía se dibuja por encima del TabView usando las anclas reales publicadas por los controles de OfrendaView.
 
-La vista conserva la pestaña, el elemento seleccionado, la sesión 3D y las instancias de `OfrendasManager`, `CalaveritasStore` y `ProgresoRecorridoStore`. Los tres almacenes se entregan como objetos del entorno. El último conserva los elementos visitados entre arranques. `OfrendaPrincipalTabView` conserva los almacenes de fotos y elementos correspondientes al altar elegido. `AppTabsView` obtiene el catálogo completo de `OfrendaCatalog.elementos`; `OfrendaPrincipalTabView` utiliza `elementosDelAltar`, que conserva los 13 grupos físicos.
+La vista conserva la pestaña, el elemento seleccionado, la sesión 3D y las instancias de `OfrendasManager`, `CalaveritasStore` y `ProgresoRecorridoStore`. Los tres almacenes se entregan como objetos del entorno. El último conserva los elementos visitados entre arranques. `OfrendaPrincipalTabView` conserva los almacenes de fotos y elementos correspondientes al altar elegido. `AppTabsView` obtiene el catálogo completo de `OfrendaCatalog.elementosDelAltar`; `OfrendaPrincipalTabView` utiliza `elementosDelAltar`, que conserva los 13 grupos físicos.
 
 `OfrendaPrincipalTabView` carga la selección persistida del altar elegido. Cada flujo de edición recibe almacenes propios para el ID de su perfil. Si se oculta un elemento que estuviera seleccionado, se cierra su detalle. Los errores de lectura o escritura tienen un aviso con opción de guardar de nuevo. El encabezado principal recibe el nombre del perfil confirmado en `ofrendasGuardadas`.
 
@@ -542,7 +541,7 @@ Las historias, los significados y las cronologías de los objetos siguen disponi
 
 **Archivo:** [Features/Ofrenda/Models/ElementoOfrenda.swift](OfrendaDiaDeMuertosProyecto/Features/Ofrenda/Models/ElementoOfrenda.swift)
 
-Define la información básica de un elemento: `nombre`, `icono`, `tituloHistoria`, `descripcionHistoria`, `significado` y `anclaNormalizada`. También declara `entidadesAncla` y `zoomMaximoEtiqueta`, con valores predeterminados para los elementos existentes.
+Define la información básica de un elemento: `nombre`, `icono` y `anclaNormalizada`. También declara `entidadesAncla` y `zoomMaximoEtiqueta`, con valores predeterminados para los elementos existentes.
 
 Su `id` se calcula a partir de `nombre`. Ese identificador conecta la lista, las visitas, el anclaje 3D y la selección de la tarjeta. `nombreVisible` permite mostrar Calaveritas de azúcar conservando el ID histórico Calaveritas. `esElementoDelAltar` distingue los grupos físicos de los temas adicionales y vale `true` de forma predeterminada.
 
@@ -586,7 +585,7 @@ Los estados son comparables para evitar publicaciones repetidas. `OfrendaFocusRe
 
 **Archivo:** [Features/Ofrenda/Data/OfrendaCatalog.swift](OfrendaDiaDeMuertosProyecto/Features/Ofrenda/Data/OfrendaCatalog.swift)
 
-Define el arreglo estático `elementos` con 14 temas: los 13 grupos físicos y Calaveritas literarias. `elementosDelAltar` filtra `esElementoDelAltar` para entregar únicamente los grupos con representación 3D. La ficha literaria no añade ancla visible ni aumenta el recorrido físico.
+Define los 13 grupos físicos en `elementosDelAltar`. El catálogo reúne los identificadores, iconos y anclas de las etiquetas. Los textos se encuentran en las fichas de cada elemento.
 
 | Nombre usado como ID | Ancla normalizada X, Y, Z |
 | --- | --- |
@@ -717,7 +716,6 @@ Estamos mostrando una escena 3D dentro de la pantalla. El flujo actual no coloca
 | Parámetro | Función |
 | --- | --- |
 | `elementos` | Catálogo que se utilizará para crear los anclajes. |
-| `resetToken` | Orden de restablecer cuando cambia su número. |
 | `viewport` | Binding para publicar posiciones en pantalla y factor de zoom. |
 | `focusRequest` | Solicitud de enfoque que incluye elemento e identidad de la orden. |
 | `reduceMotion` | Indica si debemos omitir la transición animada. |
@@ -825,7 +823,7 @@ Para cambiar la cámara y el enfoque trabajamos aquí junto con `OfrendaCameraPo
 
 Es el contenedor de la vista previa 3D de Mi ofrenda. Ahora reutiliza `OfrendaInteractive3DView`; ambos recorridos construyen la misma escena y reciben las mismas fotos.
 
-Recibe `resetToken`, el diccionario `fotosMarcos` y callbacks de carga, selección de marco y error de foto. Su viewport local permite dibujar `MarcoPhotoControls` sobre los dos retratos.
+Recibe el diccionario `fotosMarcos` y callbacks de carga, selección de marco y error de foto. Su viewport local permite dibujar `MarcoPhotoControls` sobre los dos retratos.
 
 Pasa un catálogo de elementos vacío porque la propuesta no necesita los botones culturales. Los marcos sí se proyectan aunque ese catálogo esté vacío. Conserva el modelo real, sus gestos, los límites de cámara, la iluminación y la preparación de materiales del visor compartido.
 
@@ -926,12 +924,11 @@ Esta vista no presenta por sí misma otra hoja. Es el contenido que `AppTabsView
 
 Es la estructura compartida de las fichas físicas generales. Recibe icono, subtítulo de cabecera, nombre, textos de Historia, textos de Significado, pregunta o reflexión, nota e hitos.
 
-Conserva `seccionActiva` y `mostrarFuentes`. El selector tiene cuatro opciones:
+Conserva `seccionActiva` y `mostrarFuentes`. El selector tiene tres opciones:
 
 1. **Historia:** título, dos párrafos y reflexión.
 2. **Significado:** explicación principal, segundo subtítulo, segundo párrafo y nota.
 3. **Conocer más:** título del recorrido histórico, tarjetas de hitos y acceso a fuentes.
-4. **Mapa:** referencia geográfica, vista previa y acciones de exploración y rutas mediante `MapaElementoView`.
 
 El texto extenso utiliza `SheetReadingContent`. En tamaños habituales desplaza su contenido dentro de la ficha; con texto de accesibilidad, toda la ficha comparte el desplazamiento exterior de `TarjetaDetalleElementoView`. El encabezado y el botón inferior de regreso permanecen en esa estructura.
 
@@ -1044,10 +1041,9 @@ Su selector presenta:
 | --- | --- |
 | Significado | El simbolismo, los nombres y el afecto asociados a las figuras de dulce; incluye la técnica del alfeñique y las variedades de azúcar, chocolate y amaranto. |
 | Historia | Su incorporación a la celebración y a las ferias del alfeñique. |
-| Mapa | La referencia de Toluca mediante `MapaElementoView`. |
 | Conocer más | Los hitos de `OfrendaCatalog.historiaCalaveritas` y sus fuentes. |
 
-Conserva `seccionActiva` y `mostrarFuentes`. Reutiliza el encabezado, el selector y las tarjetas de hitos sin pasar por `PlantillaTarjetaElementoView`. Sus cuatro opciones utilizan `SheetSectionPicker`: control segmentado nativo cuando caben y botones Liquid Glass desplazables cuando desbordan. Escuchar lee juntos los textos de significado y elaboración en la primera sección; Historia, Mapa y Conocer más conservan sus lecturas correspondientes.
+Conserva `seccionActiva` y `mostrarFuentes`. Reutiliza el encabezado, el selector y las tarjetas de hitos sin pasar por `PlantillaTarjetaElementoView`. Sus tres opciones utilizan `SheetSectionPicker`: control segmentado nativo cuando caben y botones Liquid Glass desplazables cuando desbordan. Escuchar lee juntos los textos de significado y elaboración en la primera sección; Historia y Conocer más conservan sus lecturas correspondientes.
 
 `CalaveritaLiterariaView.swift` contiene la ficha literaria independiente, con Ejemplo, Origen, Estructura y Conocer más. Su ejemplo La Calaca jardinera es estático y utiliza `CalaveritaTextoView`; el poema personalizado se genera en la pestaña Calaveritas mediante `CalaveritaGenerator`. La ficha literaria usa `historiaCalaveritasLiterarias` y no monta un visor 3D.
 
@@ -1474,7 +1470,7 @@ Esta tabla sirve para ubicar primero la responsabilidad y después revisar las c
 
 ### Si agregamos un nuevo elemento del altar
 
-1. Agregamos su información a `OfrendaCatalog.elementos` con un nombre estable.
+1. Agregamos su información a `OfrendaCatalog.elementosDelAltar` con un nombre estable.
 2. Definimos un anclaje en el mismo espacio normalizado que usa el modelo.
 3. Creamos su vista de contenido, preferentemente con la plantilla común.
 4. Agregamos el caso correspondiente en `TarjetaDetalleElementoView`.
@@ -1702,7 +1698,7 @@ Esta sección nos ayuda a diferenciar lo que funciona de lo que todavía tendrí
 - El recurso 3D sigue siendo considerable en geometría y texturas. Las optimizaciones del visor no equivalen a una nueva optimización de la malla.
 - La selección de fotografía de Mi ofrenda todavía no muestra un mensaje específico cuando falla su carga. El editor de los marcos principales sí presenta errores.
 - El resultado personalizado muestra carga y error del modelo, y comunica también errores de textura.
-- Las pruebas de catálogo, progreso y desbloqueos están en `Tests/TradicionesRegression.swift`; se ejecutan con `Scripts/probar-tradiciones.sh`. No sustituyen las pruebas visuales y de rendimiento en dispositivos físicos.
+- Las pruebas de catálogo, progreso y portadas de ejemplo están en `Tests/TradicionesRegression.swift`; se ejecutan con `Scripts/probar-tradiciones.sh`. No sustituyen las pruebas visuales y de rendimiento en dispositivos físicos.
 - Falta completar la validación en los dispositivos físicos y en cada versión de Xcode del equipo.
 
 No todos estos puntos son errores del recorrido actual. Algunos describen el alcance que tenemos por ahora y las decisiones que necesitaríamos tomar si se amplía el proyecto.
@@ -1918,7 +1914,7 @@ La vista general mantiene un máximo de ocho referencias. Al llegar a un factor 
 
 Los conectores siguen el punto de la malla y las áreas de fotos y sus botones se reservan. Seleccionar una referencia conserva el pequeño acercamiento previo a abrir su `.sheet`; cerrarla recupera el encuadre anterior.
 
-Las cinco tarjetas usan `PlantillaTarjetaElementoView`: Historia, Significado, Mapa y Conocer más. Sus cronologías distinguen antecedentes del producto y registros documentales de la costumbre. Una publicación de 1993 o 2011 no significa que ese año comenzara a colocarse el elemento en los altares. Los significados cambian entre regiones y familias.
+Las cinco tarjetas usan `PlantillaTarjetaElementoView`: Historia, Significado y Conocer más. Sus cronologías distinguen antecedentes del producto y registros documentales de la costumbre. Una publicación de 1993 o 2011 no significa que ese año comenzara a colocarse el elemento en los altares. Los significados cambian entre regiones y familias.
 
 ### 51. CanaDeAzucarView.swift
 
@@ -2057,15 +2053,13 @@ La precarga usa la API asíncrona de RealityKit y la caché limitada que ya exis
 
 ## 28. Elegir los objetos que aparecen en la ofrenda
 
-Ya podemos modificar la ofrenda 3D desde **Mi ofrenda → Elegir elementos del modelo 3D**. No hace falta llenar nombre y gustos para utilizar este editor. En el recorrido completo también aparece después de las sugerencias; desde el resultado se vuelve con **Editar elementos de la ofrenda**.
-
-Los cambios se ven en el momento y se guardan automáticamente. Volver o pulsar Listo conserva la selección. Listo espera a que termine la escritura pendiente. Mostrar todos recupera los objetos del diseño completo; el botón de restablecer cámara cambia únicamente el encuadre. La mesa y sus tres niveles permanecen como base, incluso si desactivamos todos los grupos.
+En **Mi ofrenda**, las aficiones elegidas determinan qué grupos aparecen en el altar personalizado. La vista de gustos muestra el resumen de los elementos y la pantalla de resultado presenta el modelo 3D.
 
 ### 62. ConfiguracionElementosOfrenda.swift
 
 **Archivo:** [Features/MiOfrenda/Models/ConfiguracionElementosOfrenda.swift](OfrendaDiaDeMuertosProyecto/Features/MiOfrenda/Models/ConfiguracionElementosOfrenda.swift)
 
-Contiene `GrupoElementoOfrenda` y `ConfiguracionElementosOfrenda`. El enum ofrece identidades estables, nombre, icono, descripción y entidades del USDZ para cada selector. `para(elemento:)` conecta los nombres didácticos del catálogo con el grupo del modelo. El texto visible puede cambiar sin cambiar el identificador guardado.
+Contiene `GrupoElementoOfrenda` y `ConfiguracionElementosOfrenda`. El enum ofrece identificadores estables, nombres y entidades del USDZ. `para(elemento:)` conecta los nombres didácticos del catálogo con el grupo del modelo. El texto visible puede cambiar sin cambiar el identificador guardado.
 
 La configuración guarda un conjunto de identificadores ocultos. La selección predeterminada no oculta nada. `muestra`, `muestra(elemento:)`, `visibles` y `establecer` permiten consultar o modificar la selección. Los identificadores desconocidos de otra versión se conservan, pero no afectan los 13 grupos conocidos ni impiden decodificar el archivo.
 
@@ -2093,13 +2087,13 @@ El mapa comprende **115 entidades decorativas distintas** del USDZ actual. Las 1
 
 Es el almacén observable de la selección. `AppTabsView` conserva la instancia compartida, carga los datos una vez y la entrega al flujo. `cargar()` recupera la configuración; mientras termina el editor deshabilita sus selectores. Si el archivo no existe, parte del altar completo. Si está dañado informa el error y conserva ese archivo hasta que el usuario guarde otro cambio.
 
-`establecer` cambia la configuración en memoria de inmediato. `mostrarTodos` recupera la selección predeterminada. La tarea de escritura codifica una instantánea pequeña y la entrega a `ArchivoElementosOfrenda`, que realiza el acceso al disco fuera del actor de interfaz. Se escribe atómicamente en:
+`establecer` actualiza la configuración en memoria. La tarea de escritura entrega una copia al actor `ArchivoElementosOfrenda`, que serializa las escrituras por revisión y guarda el archivo de forma atómica en:
 
 ```text
-Application Support/OfrendaPersonalizada/elementos.json
+Application Support/OfrendaPersonalizada/<UUID>_elementos.json
 ```
 
-Cada cambio tiene una revisión. El actor serializa las escrituras y rechaza una revisión antigua que llegue tarde, para que cambios rápidos no restauren una selección anterior. La interfaz conoce `cargando`, `guardando` y `mensajeError`. `reintentarGuardado` permite intentar de nuevo después de un fallo; `esperarGuardado` espera la última tarea. El inicializador admite una URL alternativa para comprobar persistencia sin tocar las preferencias reales.
+El almacén expone los errores de carga y guardado. `reintentarGuardado` permite repetir una escritura fallida.
 
 La selección de objetos se guarda independientemente de las fotos y de la disposición de marcos. Esta adición no convierte los textos del perfil o los versos en datos persistentes: conservan el comportamiento que ya tenían.
 
@@ -2112,23 +2106,6 @@ Es el índice de entidades de cada clon de la ofrenda. `attach(to:)` busca las p
 `OfrendaInteractive3DView.setSeleccion` actualiza el índice, los marcos, las luces de velas y las referencias del altar. Conserva cámara y escala. Los anclajes se crean únicamente para categorías visibles; las proyecciones de fotografías se vacían al ocultar Retrato. `OfrendaPhotoFrames.configurar(_:mostrarRetratos:)` combina la selección general con la elección de uno o dos marcos. Ocultar el grupo no borra sus fotografías; al mostrarlo recupera su disposición.
 
 El progreso de la pantalla principal cuenta las visitas que corresponden a categorías visibles. Las visitas anteriores se conservan, por lo que al volver a mostrar una categoría recupera su marca. Si no hay grupos visibles, la pantalla indica que se pueden añadir desde Mi ofrenda.
-
-### 65. PersonalizarElementosView.swift
-
-**Archivo:** [Features/MiOfrenda/Views/PersonalizarElementosView.swift](OfrendaDiaDeMuertosProyecto/Features/MiOfrenda/Views/PersonalizarElementosView.swift)
-
-Es el editor de los objetos. Mantiene la vista previa 3D encima de los selectores en vertical; en horizontal o con texto de accesibilidad usa desplazamiento del contenido completo. Tiene los mismos gestos y límites de cámara del altar. Cada fila explica qué incluye su grupo y usa el estilo de cristal del proyecto. El contador comunica cuántos tipos siguen visibles.
-
-Reutiliza `OfrendaModelView` con controles de foto desactivados: la edición de imágenes continúa en su pantalla habitual. La vista previa usa `ModelLoadState`, muestra Cargando modelo 3D durante la preparación y comunica los errores de modelo o foto. Solo se monta cuando su pestaña y la escena de la app están activas. Recibe la sesión de `AppTabsView` a través del flujo. Al entrar recupera el visor y el altar preparados; al regresar a la pantalla principal se devuelve esa misma instancia con la selección guardada. Cambiar un selector reutiliza la escena; no crea un visor por objeto ni vuelve a leer el USDZ.
-
-El flujo presenta este editor como un paso, de modo que la vista previa del resultado no queda dibujándose detrás. Se mantienen la retirada del altar al abrir sus tarjetas y el visor compartido del detalle. Ocultar entidades reduce su dibujo, aunque los recursos del modelo siguen preparados para poder recuperarlas rápidamente.
-
-### Comprobaciones de esta integración
-
-Se comprobaron las **8,192 combinaciones** posibles de los 13 grupos sobre el USDZ real: nombres existentes, cobertura completa de los objetos decorativos, ausencia de grupos solapados, propagación a las llamas, conservación de la base y del prototipo. Las pruebas de persistencia incluyen cambios rápidos, otra instancia que vuelve a leer el archivo, selección vacía, Mostrar todos, identificadores desconocidos, archivo dañado y fallo de escritura.
-
-La comprobación visual en simulador revisa los cambios inmediatos de flores, velas y retratos, su reflejo en la pantalla principal y la recuperación de la selección al reabrir. Las compilaciones de simulador y destino genérico iPhone se ejecutan sin firma. La medición de FPS y memoria gráfica en teléfonos físicos continúa siendo una comprobación aparte.
-
 
 ### 66. IlustracionOfrenda.swift
 
@@ -2239,53 +2216,13 @@ Scripts/probar-calaveritas.sh
 Con varios simuladores abiertos se puede elegir uno con `TASK_SIMULATOR_UDID`. Si Xcode está en otra ubicación, el script respeta `DEVELOPER_DIR`. Estas pruebas comprueban datos y reglas; la navegación, el encuadre y el tamaño de letra se revisan también con la app ejecutándose.
 
 
-## 30. Tradición en México, celebraciones y mapas
+## 30. Recorrido y fuentes de la ofrenda
 
-Ahora cada elemento conecta su historia con un lugar representativo. Esta relación no afirma que el objeto haya nacido únicamente ahí: en el altar conviven prácticas regionales, historias compartidas y decisiones de cada familia. Las 13 fichas de los grupos físicos tienen un vínculo, aunque varias comparten San Andrés Mixquic porque se apoyan en el mismo registro local documentado.
+Las fichas de los 13 elementos se abren desde el altar o en **Explora por tu cuenta**. **Conocer más** reúne la cronología y las fuentes de cada elemento.
 
-En Conocer más encontramos la cronología y las fuentes documentales. La opción Mapa aparece antes de Conocer más y reúne Tradición en México, la localidad, el contexto, la vista previa, Explorar lugar y Cómo llegar. La ficha de calaveritas de azúcar también separa ambos recorridos. Toluca se relaciona con las calaveritas de dulce, no se presenta como el origen de la poesía.
+`Features/Ofrenda/Services/ProgresoRecorridoStore.swift` guarda las historias abiertas en UserDefaults con la clave `ofrenda.recorrido.v1`. Acepta alias de títulos e ignora identificadores desconocidos. Las revisitas cuentan una sola vez y el progreso se conserva al cambiar de perfil.
 
-Historias conserva Elementos y añade Celebraciones mediante un selector nativo. El catálogo incluye Megaofrenda UNAM, Altares de Huaquechula y Valle de Catrinas. El nombre general permite reunir altares y esculturas sin tratarlos como si fueran la misma expresión cultural.
-
-### Archivos de la nueva sección
-
-| Archivo, dentro de Features/Tradiciones | Responsabilidad |
-| --- | --- |
-| `Models/LugarCultural.swift` | Define lugar, coordenadas de referencia, fuentes, vínculo con un elemento y celebración. La edición, la fecha de revisión y el umbral de historias están separados de la tradición permanente. |
-| `Data/TradicionesCatalog.swift` | Contiene nueve puntos de referencia, las asociaciones de los 13 elementos y las tres celebraciones. Los textos y enlaces se revisaron el 23 de octubre de 2026. Aquí se actualizan sedes, programas y avisos de futuras temporadas. |
-| `Services/MapasCulturales.swift` | Administra la presentación de un destino, los tres medios de transporte y las miniaturas de MapKit. La caché es únicamente en memoria, con un límite de 6 MB y 12 imágenes. |
-| `Services/ProgresoRecorridoStore.swift` | Guarda los identificadores de historias abiertas en UserDefaults, bajo `ofrenda.recorrido.v1`. Admite alias de títulos, ignora claves desconocidas y evita sumar visitas repetidas. |
-| `Views/TarjetaLugarView.swift` | Muestra la ficha geográfica dentro de Mapa o del detalle de una celebración. Añade una fotografía cultural con pie y crédito; en Celebración no la repite porque ya aparece en la cabecera. La miniatura se solicita al aparecer la ficha; una falla no elimina la descripción ni las acciones. También contiene el menú compartido de rutas. |
-| `Views/MapaElementoView.swift` | Presenta el vínculo geográfico de una ficha solo al elegir Mapa, con su contexto, aviso y `TarjetaLugarView`; mantiene la cronología y las fuentes en Conocer más. |
-| `Views/ExploradorLugarView.swift` | Abre un mapa a pantalla completa con Mapa, Satélite y Vista de calle cuando Look Around encuentra imágenes. Permite centrar y abrir una ruta. Cancela las solicitudes al retirarse y suspende la vista durante el segundo plano. |
-| `Views/CelebracionesView.swift` | Muestra el recorrido, los tres desbloqueos y sus fichas con fotografías visibles incluso antes de desbloquear. El detalle separa historia, dato documentado, edición y acceso. Las historias comunes nunca quedan bloqueadas. |
-| `Views/MapaTradicionesView.swift` | Al completar el recorrido muestra los nueve lugares del catálogo en un mapa. El mapa general se retira mientras se explora un destino para no mantener dos mapas interactivos dibujándose. |
-
-### Cómo se guarda el recorrido
-
-`AppTabsView` conserva `ProgresoRecorridoStore` y lo comparte en el entorno. Abrir una tarjeta desde el altar o desde Historias marca su elemento. Los checks y el contador existentes reciben los mismos nombres que usaban, mientras el almacenamiento utiliza IDs como `flores`, `aguaSal` o `cana`. Cambiar de altar o de perfil no borra el recorrido didáctico.
-
-Una visita significa **abrir una historia**, no comprobar que alguien la leyó o aprendió su contenido. Las revisitas no suman. Los desbloqueos son: 3 elementos para UNAM, 6 para Huaquechula y 13 para Valle de Catrinas. Con 13 aparece Guardián de la Tradición y el mapa de lugares del catálogo. Si hay objetos ocultos en un altar, sus historias siguen disponibles en Elementos.
-
-### Rendimiento, conexión y rutas
-
-El detalle de un elemento físico conserva la misma sesión RealityKit. Mientras se abre el explorador, `TarjetaDetalleElementoView` pasa `isActive = false` al objeto e inactiva sus ilustraciones HTML. `Elemento3DView` retira su ancla, pausa el giro y oculta el ARView prestado; al cerrar el mapa lo reactiva. Al desmontar el detalle restaura la visibilidad antes de devolver el visor. No se crea otro motor 3D para las celebraciones.
-
-Las listas de celebraciones no contienen mapas activos. Las miniaturas se solicitan con MKMapSnapshotter y conservan el encuadre completo. El explorador usa una sola vista interactiva: Map o LookAroundPreview. La vista satelital puede solicitar relieve e inclinación, pero su disponibilidad depende de Apple y de cada lugar. Una imagen de calle no garantiza que se vea una ofrenda temporal. En tamaños de accesibilidad, los paneles inferiores de ambos mapas se desplazan dentro de una zona del 42 % de la altura disponible, conservando espacio para explorar el mapa.
-
-Los textos, los enlaces y el recorrido están disponibles localmente. Las nueve fotografías culturales optimizadas están incluidas en la app y se ven sin conexión. Los mapas, las imágenes de MapKit y las páginas oficiales requieren conexión. Si no se obtiene una miniatura o una escena de calle, la interfaz lo explica y permite seguir consultando la referencia. La caché no es una descarga de mapas para uso sin conexión.
-
-Cómo llegar abre Apple Maps con el destino y el medio seleccionado. Nuestra app no solicita ubicación ni calcula rutas; Apple Maps administra el origen, los permisos que necesite y la cobertura de transporte. Las coordenadas del catálogo son referencias de localidades o recintos, no accesos a viviendas o a todas las instalaciones. Cada ficha lo aclara y enlaza los avisos correspondientes.
-
-### Contenido por edición
-
-La ficha UNAM 2026 utiliza la sede anunciada en Universum y la cita del 31 de octubre a las 11:00 h; remite al programa para la duración completa. Huaquechula describe la tradición sin inventar un listado de casas abiertas para 2026. Valle de Catrinas distingue las piezas del municipio de las que se exponen fuera de él. Janitzio enlaza además el aviso oficial de acceso de la temporada. Estos datos necesitan una revisión editorial al preparar una edición posterior.
-
-No se incorporaron como hechos las comparaciones sin comprobar de 120,000 plantas, panes de 30 metros ni un supuesto número de flores del modelo. Los datos destacados incluyen su fuente y periodo; se pueden ampliar cuando exista documentación suficiente.
-
-### Comprobaciones
-
-`Tests/TradicionesRegression.swift` prueba los archivos reales del catálogo y del recorrido con un UserDefaults independiente. Comprueba reapertura, visitas repetidas, alias, claves desconocidas, vínculos para los 13 elementos, umbrales de desbloqueo y correspondencia de los medios de transporte. Se ejecuta con `Scripts/probar-tradiciones.sh` en un simulador iOS abierto. La cobertura de imágenes y las rutas disponibles son respuestas de MapKit y se revisan también con la aplicación en ejecución.
+`Scripts/probar-tradiciones.sh` comprueba el progreso, las cronologías y los recursos de las portadas de ejemplo de Social en un simulador iOS.
 
 ## 31. Elegir la ofrenda principal desde Mi ofrenda
 
@@ -2298,40 +2235,19 @@ El selector flotante de la pantalla principal se retiró. En Mis ofrendas encont
 `ListaMisOfrendasView` usa una lista nativa con selección y edición separadas, etiquetas accesibles y un estado vacío que conserva la opción general. `OfrendaPersonalizadaFlowView.onGuardar` permite volver a esta lista después de guardar, mientras `onSalir` conserva la salida del flujo. Las pruebas de `CalaveritasRegression.swift` comprueban elección única, reapertura, borradores sin guardar, IDs inválidos, actualización de la activa, eliminación, elección dañada y fallos de escritura, además de las reglas del generador.
 
 
-## 32. Calaveritas separadas, mapas y guardado de fotografías
+## 32. Calaveritas separadas y guardado de fotografías
 
 Recuperamos las dos lecturas: Calaveritas de azúcar conserva el objeto del altar, su elaboración y sus referencias; Calaveritas literarias tiene una ficha propia en Historias con ejemplo, origen, estructura y Conocer más. `ElementoOfrenda.esElementoDelAltar` y `OfrendaCatalog.elementosDelAltar` mantienen el altar y su recorrido en 13 grupos: la lectura literaria no inventa otro modelo ni suma una visita física.
 
 `CalaveritaTextoView` conserva el texto naranja, la negrita, la cursiva y el subrayado de los datos marcados con Markdown. Se utiliza en los versos generados y guardados. Sus enlaces mantienen el acento del proyecto y la animación de pétalos respeta Reducir movimiento.
 
-En las fichas, Conocer más contiene la línea del tiempo y las fuentes. Mapa es una opción independiente que monta `MapaElementoView`, con la ubicación asociada y las acciones existentes de exploración y rutas. No se solicita la miniatura del mapa al consultar la cronología. El selector conserva todas sus opciones: usa el control segmentado nativo si caben y una fila horizontal de botones Liquid Glass si el ancho requerido desborda, incluido Dynamic Type.
 
 `MarcosFotosView` presenta Guardar con el acento amarillo de los botones principales. La disposición, las identidades y los recortes permanecen en un borrador hasta esa acción. `FotosMarcosStore.guardarCambios` valida y publica el conjunto antes de cerrar; si falla, conserva la hoja abierta y presenta el error. Después de guardar, las fotografías se comparten con el altar y su vista previa.
 
 
 ## 33. Fotografías, fechas para recordar y nombres de calaveritas
 
-Ahora Celebraciones muestra fotografías reales de la Megaofrenda UNAM, los altares blancos de Huaquechula y las catrinas de Atlixco. En Mapa, la ficha del lugar agrega una foto de su tradición antes de la miniatura geográfica. El pie distingue imágenes de archivo, escenas de la localidad y el punto de referencia del mapa; una foto de otra edición no confirma que ese altar siga instalado o abierto al público. Agua y sal se vincula con Huaquechula: la referencia anterior mostraba producción de sal, no una ofrenda documentada para visitar.
-
-### 75. FotografiaCultural.swift
-
-**Archivo:** `Features/Tradiciones/Models/FotografiaCultural.swift`.
-
-Define el identificador, archivo, pie, descripción para VoiceOver, crédito, publicación original y licencia cuando está indicada. `FotografiasCulturales` lee una sola vez `fotografias-creditos.json` del bundle y relaciona cada fotografía con el ID del lugar. No sustituye una foto que falta por una escena genérica de otra localidad.
-
-### 76. FotografiasCulturalesLoader.swift
-
-**Archivo:** `Features/Tradiciones/Services/FotografiasCulturalesLoader.swift`.
-
-Es un actor que lee y decodifica las imágenes fuera del hilo principal. Usa ImageIO para limitar la resolución a 1100 píxeles en el lado mayor y una caché de hasta cinco imágenes y 12 MB de coste decodificado. Las tareas comprueban cancelación antes y después de decodificar. El paquete de nueve JPEG ocupa aproximadamente 1.4 MB; no se descargan originales grandes mientras se utiliza el altar.
-
-### 77. FotografiaCulturalView.swift
-
-**Archivo:** `Features/Tradiciones/Views/FotografiaCulturalView.swift`.
-
-Reutiliza el encuadre, carga, estado no disponible y descripción accesible en las celebraciones y fichas geográficas. Muestra el pie y permite abrir Fotografía y fuente para consultar autor, publicación y licencia. Las tarjetas de Celebraciones conservan el crédito como texto para evitar botones anidados y no bloquear la atribución detrás de las historias necesarias. El detalle muestra la información completa. No se añade un mapa interactivo a cada tarjeta.
-
-**Recursos:** `Resources/Photos/tradicion-*.jpg` y `Resources/Photos/fotografias-creditos.json`. El manifiesto incluye URL de la fotografía original, publicación, autor o fuente editorial, fecha de consulta, licencia indicada, adaptación y tamaño. Las fotografías de Commons conservan sus atribuciones y enlaces CC BY-SA; los otros créditos identifican a sus autores o entidades editoriales. Cambiar una fotografía implica actualizar el archivo y sus metadatos juntos. El mapa y el relato no deben atribuir un origen exclusivo a una costumbre compartida.
+Las portadas de ejemplo de Social usan las fotografías de Huaquechula y Mixquic. Los tres archivos de fotografía cultural viven en `Features/Social`. Sus imágenes, créditos y licencias están en `Resources/Photos`. El cargador usa ImageIO para generar miniaturas y conserva una caché en memoria.
 
 ### 78. CalendarioMuertos.swift
 
@@ -2391,7 +2307,7 @@ Cambiar de pestaña, ir a segundo plano, desmontar el visor, abrir una inspecci�
 
 Cada ficha tiene ahora el botón **Escuchar**, colocado después del selector de sección. Lee el contenido que está abierto y permite Pausar, Continuar o Detener. Cambiar de sección detiene la narración anterior; la siguiente comienza únicamente cuando tocamos Escuchar. No hay reproducción automática al abrir un elemento.
 
-La lectura está integrada en las doce fichas de `PlantillaTarjetaElementoView`, en las dos fichas propias de calaveritas de azúcar y literarias, y en la hoja de fuentes documentales. Historia, Significado, Origen, Estructura y la cronología utilizan sus mismos textos visibles. En azúcar, Significado lee también Elaboración dentro de la misma sección. Mapa narra el nombre, región, contexto cultural, referencia y aviso de visita; no dicta coordenadas, direcciones web ni botones del mapa. Las fuentes leen los datos bibliográficos legibles.
+La lectura está integrada en las doce fichas de `PlantillaTarjetaElementoView`, en las dos fichas propias de calaveritas de azúcar y literarias, y en la hoja de fuentes documentales. Historia, Significado, Origen, Estructura y la cronología utilizan sus mismos textos visibles. En azúcar, Significado lee también Elaboración dentro de la misma sección. Las fuentes leen los datos bibliográficos legibles.
 
 ### 83. LectorVozOfrenda.swift
 
@@ -2407,7 +2323,7 @@ Cada sección se entrega como una sola lectura y se elimina la anterior antes de
 
 **Archivo:** [Features/Ofrenda/Models/TextoLecturaOfrenda.swift](OfrendaDiaDeMuertosProyecto/Features/Ofrenda/Models/TextoLecturaOfrenda.swift).
 
-Prepara el texto plano conservando acentos y saltos de línea. Retira las marcas de Markdown, de modo que los énfasis naranjas de las calaveritas no se pronuncien como asteriscos. `unir` separa los bloques con líneas en blanco y omite los vacíos. `cronologia` reúne época, título y descripción; `fuentes` añade periodo, detalle y referencia; `mapa` usa el vínculo cultural del elemento y conserva su aviso de visita. No genera relatos nuevos.
+Prepara el texto plano conservando acentos y saltos de línea. Retira las marcas de Markdown, de modo que los énfasis naranjas de las calaveritas no se pronuncien como asteriscos. `unir` separa los bloques con líneas en blanco y omite los vacíos. `cronologia` reúne época, título y descripción; `fuentes` añade periodo, detalle y referencia. No genera relatos nuevos.
 
 En la plantilla, la narración utiliza directamente los parámetros que ya dibujan los textos. En las dos fichas de calaveritas, los grupos `Contenido` reúnen los mismos literales para la lectura y la pantalla. Se conserva el formato de versos y énfasis del poema, y el Markdown de la explicación de su estructura.
 
@@ -2487,7 +2403,7 @@ Incluye Volver a ver la guía. Esa acción regresa a Ofrenda y espera a que el a
 
 La ayuda ya no se queda solamente en la pantalla principal. Ahora cada tipo de hoja muestra sus propias indicaciones al abrirla por primera vez: fichas de los elementos, ficha literaria, fotografías, recorrido, fuentes, fechas, creación de una ofrenda, ajuste de una imagen, guardado de una calaverita y colección de versos. Mis ofrendas también explica sus dos acciones principales.
 
-En las fichas físicas, la guía destaca el selector de secciones, Escuchar, el objeto 3D separado y el cierre. Se explica dónde consultar el mapa, la evolución y las fuentes sin reproducir voz automáticamente. La ficha literaria tiene su recorrido propio porque no utiliza otro objeto 3D. No repetimos la misma explicación cada vez que se abre otro de los trece elementos.
+En las fichas físicas, la guía destaca el selector de secciones, Escuchar, el objeto 3D separado y el cierre. Se explica dónde consultar la cronología y las fuentes sin reproducir voz automáticamente. La ficha literaria tiene su recorrido propio porque no utiliza otro objeto 3D. No repetimos la misma explicación cada vez que se abre otro de los trece elementos.
 
 Los controles con signo de interrogación repiten la ayuda de esa pantalla. Omitir o terminar la guarda como vista. Desde Créditos, Volver a ver la guía también deja preparadas las ayudas de las hojas para la siguiente vez que se visiten. Esto reinicia únicamente las preferencias de ayuda, no las fotos, ofrendas, poemas o historias visitadas. El selector de fotos de Apple y la hoja del sistema para compartir conservan sus propios controles; la explicación se ofrece antes de abrirlos.
 
@@ -2495,7 +2411,7 @@ Los controles con signo de interrogación repiten la ayuda de esa pantalla. Omit
 
 **Archivo:** [Features/Guia/Models/GuiaContextualAmbito.swift](OfrendaDiaDeMuertosProyecto/Features/Guia/Models/GuiaContextualAmbito.swift).
 
-Define catorce contextos y sus indicaciones de uno a siete pasos. Historia, Significado, Mapa y Conocer más se explican individualmente; azúcar reúne significado y elaboración en el primer paso, y la ficha literaria usa Ejemplo, Origen y Estructura. El contexto `.marcosGeneral` explica uno o dos marcos, fotografía y Guardar sin solicitar nombres ni músicas; `.marcos` conserva la ayuda de identidad personalizada. Cada paso tiene un identificador que corresponde a un control real, un título y una explicación. Las claves `ofrenda.guiaHoja.v1.<contexto>.completada` separan las ayudas: ficha y literaria usan versión 2, y azúcar versión 3 para volver a explicar su distribución de cuatro secciones.
+Define catorce contextos y sus indicaciones de uno a siete pasos. Historia, Significado y Conocer más se explican individualmente; azúcar reúne significado y elaboración en el primer paso, y la ficha literaria usa Ejemplo, Origen y Estructura. El contexto `.marcosGeneral` explica uno o dos marcos, fotografía y Guardar sin solicitar nombres ni músicas; `.marcos` conserva la ayuda de identidad personalizada. Cada paso tiene un identificador que corresponde a un control real, un título y una explicación. Las claves `ofrenda.guiaHoja.v1.<contexto>.completada` separan las ayudas: ficha y literaria usan versión 2, y azúcar versión 3 para volver a explicar su distribución de tres secciones.
 
 ### 93. GuiaContextualStore.swift
 
@@ -2581,7 +2497,7 @@ La comprobación visual final también cubre fotografías horizontales: Configur
 
 ### Refinamiento de general, selectores y azúcar
 
-La ficha de azúcar presenta **Significado, Historia, Mapa y Conocer más**, en ese orden. Significado conserva los textos de elaboración y su lectura conjunta. La guía `.azucar` usa la clave de versión 3 y explica esa misma distribución; la guía independiente `.marcosGeneral` acompaña el editor sin identidad. Mis ofrendas mantiene Eliminar a la izquierda y Crear a la derecha, con esa etiqueta breve.
+La ficha de azúcar presenta **Significado, Historia y Conocer más**, en ese orden. Significado conserva los textos de elaboración y su lectura conjunta. La guía `.azucar` usa la clave de versión 3 y explica esa misma distribución; la guía independiente `.marcosGeneral` acompaña el editor sin identidad. Mis ofrendas mantiene Eliminar a la izquierda y Crear a la derecha, con esa etiqueta breve.
 
 Es un refinamiento del sistema existente: fondo morado, acento naranja, tipografía SF mediante estilos del sistema y materiales nativos. No establece otra identidad ni otra composición global, y no añade un detector de estilos. Se conserva la ausencia de `DESIGN.md` y de `.impeccable/design.json`.
 

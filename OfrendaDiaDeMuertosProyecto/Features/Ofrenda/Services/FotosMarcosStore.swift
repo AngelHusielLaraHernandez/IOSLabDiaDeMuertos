@@ -76,6 +76,15 @@ final class FotosMarcosStore {
                 nombreNuevo: propuesta.persona(en: marco).nombre, esPredeterminada: esPredeterminadaGuardada(marco))
         }) else { mensajeError = "Para reemplazar la fotografía cambia también el nombre de esa persona."; return false }
         if requiereIdentidad, let error = propuesta.errorIdentidad { mensajeError = error; return false }
+        return await persistir(propuesta, imagenes: imagenes)
+    }
+
+    func guardarRetratosRecibidos(_ propuesta: ConfiguracionMarcos, imagenes: [MarcoOfrenda: UIImage]) async -> Bool {
+        guard haCargado, !cargando, !guardandoConfiguracion else { return false }
+        return await persistir(propuesta, imagenes: imagenes)
+    }
+
+    private func persistir(_ propuesta: ConfiguracionMarcos, imagenes: [MarcoOfrenda: UIImage]) async -> Bool {
         guardandoConfiguracion = true
         defer { guardandoConfiguracion = false }
         var nueva = propuesta

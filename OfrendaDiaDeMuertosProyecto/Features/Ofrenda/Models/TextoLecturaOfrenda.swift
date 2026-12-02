@@ -30,15 +30,4 @@ enum TextoLecturaOfrenda {
             [$0.periodo, $0.titulo, $0.detalle, "Referencia: \($0.referencia)"]
         })
     }
-
-    static func mapa(para elemento: String) -> String {
-        guard let vinculo = TradicionesCatalog.vinculo(para: elemento) else {
-            return "Sin ubicación asociada. Puedes consultar la historia y sus referencias en Conocer más."
-        }
-        let lugar = vinculo.lugar
-        return unir(["Origen y tradición", vinculo.tipo.rawValue, vinculo.origen,
-                     "Tradición en México", lugar.nombre, lugar.region, vinculo.contexto,
-                     "Referencia: \(lugar.referencia). Las tradiciones también se viven en otras regiones.",
-                     lugar.avisoVisita])
-    }
 }

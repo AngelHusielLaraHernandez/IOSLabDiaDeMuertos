@@ -9,10 +9,12 @@ struct AccesoGaleriaSocial: View {
     let uidPendiente: String?
     let ocupada: Bool
     let comparteCaptura: Bool
-    let entrar: () -> Void
+    let entrar: (Bool) -> Void
     let entrarConGoogle: (String) -> Void
 
     @FocusState private var campoActivo: Campo?
+    @State private var recordar = false
+    @State private var errorLlavero = false
 
     private enum Campo: Hashable { case correo, clave }
 
@@ -41,6 +43,12 @@ struct AccesoGaleriaSocial: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .fondoSocial()
+        .task {
+            guard correo.isEmpty, clave.isEmpty, let guardada = CredencialGaleriaSocial.cargar() else { return }
+            correo = guardada.correo
+            clave = guardada.clave
+            recordar = true
+        }
     }
 
     private var formulario: some View {
@@ -78,6 +86,18 @@ struct AccesoGaleriaSocial: View {
                     .submitLabel(.go)
                     .onSubmit { enviar() }
             }
+            Toggle("Recordar cuenta en este dispositivo", isOn: $recordar)
+                .tint(AppTheme.accent)
+                .disabled(ocupada)
+                .onChange(of: recordar) { _, activo in
+                    if !activo { errorLlavero = !CredencialGaleriaSocial.olvidar() }
+                    else { errorLlavero = false }
+                }
+            if errorLlavero {
+                Text("No se pudo borrar la cuenta del llavero.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.accent)
+            }
             Button(action: enviar) {
                 if ocupada {
                     HStack(spacing: 9) {
@@ -97,7 +117,7 @@ struct AccesoGaleriaSocial: View {
         VStack(alignment: .leading, spacing: 9) {
             Label("Invitación pendiente", systemImage: "lock.badge.clock")
                 .font(.headline).foregroundStyle(AppTheme.accent)
-            Text("Envía tu identificador al equipo para que active tu acceso a la galería.")
+            Text("Google verificó tu cuenta. Envía este identificador al equipo para que active tu acceso y vuelve a iniciar sesión.")
                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
             Button("Copiar identificador", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = uid
@@ -112,7 +132,7 @@ struct AccesoGaleriaSocial: View {
     private func enviar() {
         guard puedeEntrar else { return }
         campoActivo = nil
-        entrar()
+        entrar(recordar)
     }
 }
 
@@ -120,7 +140,7 @@ struct AccesoGaleriaSocial: View {
     NavigationStack {
         AccesoGaleriaSocial(correo: .constant(""), clave: .constant(""), configurada: true,
                             googleClientID: "preview", uidPendiente: nil, ocupada: false, comparteCaptura: false,
-                            entrar: {}, entrarConGoogle: { _ in })
+                            entrar: { _ in }, entrarConGoogle: { _ in })
             .navigationTitle("Social")
             .navigationBarTitleDisplayMode(.inline)
     }

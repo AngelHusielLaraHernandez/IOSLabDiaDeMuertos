@@ -21,12 +21,10 @@ struct OfrendaPersonalizadaFlowView: View {
     @Environment(\.dismiss) private var dismiss
     
     @State private var paso: PasoPersonalizacion = .retrato
-    @State private var regresoDeFoto: PasoPersonalizacion = .retrato
     @State private var fotoEnAjuste: UIImage?
     @State private var pickerItem: PhotosPickerItem?
     @State private var pickerAbierto = false
     @State private var marcoDelAjuste: MarcoOfrenda = .izquierdo
-    @State private var guardandoFoto = false
     @State private var fotosPendientes: [MarcoOfrenda: UIImage] = [:]
     @State private var nombresOriginales: [MarcoOfrenda: String] = [:]
     @State private var identidadCargada = false
@@ -50,13 +48,12 @@ struct OfrendaPersonalizadaFlowView: View {
                             fotosPendientes[marcoDelAjuste] = ajustada
                             fotosMarcos.previsualizar(ajustada, en: marcoDelAjuste)
                             fotoEnAjuste = nil
-                            paso = regresoDeFoto
+                            paso = .retrato
                         },
-                        onCancelar: { fotoEnAjuste = nil; paso = regresoDeFoto },
+                        onCancelar: { fotoEnAjuste = nil; paso = .retrato },
                         aspectMarco: marcoDelAjuste.relacionAspecto,
                         subtitulo: marcoDelAjuste.titulo.uppercased()
                     )
-                    .disabled(guardandoFoto)
                 }
             case .gustos:
                 GustosRecuerdosView(
@@ -69,14 +66,6 @@ struct OfrendaPersonalizadaFlowView: View {
             case .sugerencias:
                 SugerenciasOfrendaView(
                     personalizacion: personalizacion,
-                    onContinuar: { paso = .resultado },
-                    onVolver: { paso = .gustos },
-                    onSalir: onSalir
-                )
-            case .elementos:
-                GustosRecuerdosView(
-                    personalizacion: $personalizacion,
-                    elementosStore: elementosStore,
                     onContinuar: { paso = .resultado },
                     onVolver: { paso = .gustos },
                     onSalir: onSalir
@@ -104,7 +93,7 @@ struct OfrendaPersonalizadaFlowView: View {
         .navigationBarTitleDisplayMode(.inline)
         .fondoAplicacion()
         .ilustracionesOfrenda(activa: isActive && !pickerAbierto && paso != .ajusteFoto)
-        .animation(paso == .elementos || paso == .resultado ? nil : .easeInOut(duration: 0.2), value: paso)
+        .animation(paso == .resultado ? nil : .easeInOut(duration: 0.2), value: paso)
         .task {
             await fotosMarcos.cargar()
             if !identidadCargada {
@@ -119,7 +108,7 @@ struct OfrendaPersonalizadaFlowView: View {
         .onChange(of: personalizacion.marcoRetrato) { _, _ in sincronizarRetrato() }
         .onChange(of: fotosMarcos.fotos[personalizacion.marcoRetrato]?.id) { _, _ in sincronizarRetrato() }
         .alert("No se pudo guardar el cambio", isPresented: Binding(
-            get: { guardandoFoto == false && fotosMarcos.mensajeError != nil },
+            get: { fotosMarcos.mensajeError != nil },
             set: { if !$0 { fotosMarcos.mensajeError = nil } }
         )) {
             Button("Entendido", role: .cancel) { fotosMarcos.mensajeError = nil }
@@ -152,7 +141,6 @@ struct OfrendaPersonalizadaFlowView: View {
             nombreNuevo: personalizacion.retratos?.persona(en: marco).nombre ?? personalizacion.nombre,
             esPredeterminada: fotosMarcos.esPredeterminadaGuardada(marco)) else { paso = .retrato; return }
         marcoDelAjuste = personalizacion.marcoRetrato
-        regresoDeFoto = paso
         pickerAbierto = true
     }
 }

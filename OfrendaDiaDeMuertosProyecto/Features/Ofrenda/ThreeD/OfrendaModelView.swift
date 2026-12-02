@@ -10,11 +10,9 @@ import SwiftUI
 
 struct OfrendaModelView: View {
     let renderSession: OfrendaRenderSession
-    let resetToken: Int
     let fotosMarcos: [MarcoOfrenda: FotoMarco]
     var configuracionMarcos = ConfiguracionMarcos()
     var seleccionElementos = ConfiguracionElementosOfrenda()
-    var isObscured = false
     let onLoad: (ModelLoadState) -> Void
     let onSeleccionarMarco: (MarcoOfrenda) -> Void
     let onErrorFoto: (String) -> Void
@@ -28,7 +26,6 @@ struct OfrendaModelView: View {
             ZStack {
                 OfrendaInteractive3DView(
                     elementos: [],
-                    resetToken: resetToken,
                     viewport: $viewport,
                     focusRequest: nil,
                     reduceMotion: reduceMotion,
@@ -39,11 +36,10 @@ struct OfrendaModelView: View {
                     onErrorFoto: onErrorFoto,
                     configuracionMarcos: configuracionMarcos,
                     seleccionElementos: seleccionElementos,
-                    isObscured: isObscured,
                     renderSession: renderSession
                 )
                 if mostrarControlesFotos {
-                    MarcoPhotoControls(placements: isObscured ? [] : controls, onSelect: onSeleccionarMarco)
+                    MarcoPhotoControls(placements: controls, onSelect: onSeleccionarMarco)
                 }
             }
             .clipped()
