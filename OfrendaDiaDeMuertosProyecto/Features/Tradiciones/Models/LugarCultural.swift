@@ -45,19 +45,3 @@ struct VinculoCultural {
     let origen: String
     let fuentesOrigen: [FuenteCultural]
 }
-
-
-struct CelebracionCultural: Identifiable {
-    let id: String
-    let nombre: String
-    let simbolo: String
-    let resumen: String
-    let historia: String
-    let datoDestacado: String
-    let lugar: LugarCultural
-    let referenciaTemporal: String
-    let avisoEdicion: String
-    let fuente: FuenteCultural
-    let verificadoEl: String
-    let historiasRequeridas: Int
-}

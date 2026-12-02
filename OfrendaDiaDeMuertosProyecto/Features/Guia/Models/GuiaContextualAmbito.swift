@@ -16,11 +16,11 @@ struct PasoGuiaContextual: Identifiable {
 
 
 enum GuiaContextualAmbito: String, CaseIterable {
-    case ficha, azucar, literaria, marcos, recorrido, fuentes, fechas, crearOfrenda, ajusteFoto
-    case guardarCalaverita, calaveritasGuardadas, misOfrendas, generador, marcosGeneral
+    case ficha, azucar, marcos, recorrido, fuentes, fechas, crearOfrenda, ajusteFoto
+    case misOfrendas, marcosGeneral
 
     var clave: String {
-        let version = self == .azucar ? 3 : (self == .ficha || self == .literaria || self == .crearOfrenda ? 2 : 1)
+        let version = self == .azucar ? 3 : (self == .ficha || self == .crearOfrenda ? 2 : 1)
         return "ofrenda.guiaHoja.v\(version).\(rawValue).completada"
     }
     var pasos: [PasoGuiaContextual] {
@@ -36,13 +36,6 @@ enum GuiaContextualAmbito: String, CaseIterable {
             let lectura = paso("ficha.voz", "Escucha la sección abierta", "Escuchar lee el texto de la sección que elijas. Puedes pausar, continuar o detener la voz; cambiar de sección detiene la lectura anterior.")
             let modelo = paso("ficha.modelo", "Mira el objeto de cerca", "Este visor muestra el elemento separado del altar. Arrastra para apreciarlo desde otros ángulos. Usa Volver a la ofrenda para cerrar la ficha.")
             return (self == .azucar ? [significado, historia] : [historia, significado]) + [mapa, referencias, lectura, modelo]
-        case .literaria:
-            return [paso("ficha.seccion.Ejemplo", "Ejemplo: escucha cómo suenan los versos", "Lee una calaverita literaria y observa su tono de humor y recuerdo. La pestaña Calaveritas te permite crear tus propios versos."),
-                    paso("ficha.seccion.Origen", "Origen: de dónde vienen", "Conoce cómo surgieron las calaveritas literarias y su relación con la sátira y la tradición del Día de Muertos."),
-                    paso("ficha.seccion.Estructura", "Estructura: cómo se escribe", "Esta sección explica cómo se construyen los versos, sus rimas y la presencia de la Muerte como personaje."),
-                    paso("ficha.seccion.Conocer más", "Conocer más: versos a través del tiempo", "Recorre su evolución y abre los hitos o Ver fuentes documentales para conocer las referencias."),
-                    paso("ficha.voz", "Escucha la calaverita", "Escuchar lee la sección actual. Pausa o detén la voz cuando quieras."),
-                    paso("hoja.cerrar", "Regresa a las historias", "Cierra la ficha para seguir explorando. El signo de interrogación repite esta ayuda.")]
         case .marcosGeneral:
             return [paso("marcos.disposicion", "Elige uno o dos marcos", "Selecciona cuántas fotografías quieres mostrar y toca el retrato que quieras editar. La ofrenda general no necesita nombres ni músicas."),
                     paso("marcos.fotografia", "Elige su fotografía", "Selecciona una imagen y ajusta su encuadre. Aquí puedes cambiar las fotos sin introducir datos de personalización."),
@@ -65,12 +58,6 @@ enum GuiaContextualAmbito: String, CaseIterable {
         case .ajusteFoto:
             return [paso("ajuste.imagen", "Encuadra su recuerdo", "Arrastra la fotografía dentro del marco. Usa el control de ampliación para acercarla sin deformarla."),
                     paso("ajuste.confirmar", "Conserva este encuadre", "Usar esta foto aplica el recorte al marco elegido. Volver cancela este ajuste.")]
-        case .guardarCalaverita:
-            return [paso("calaverita.nombre", "Distingue cada versión", "Escribe un nombre único para encontrar estos versos después. Toca Guardar arriba para conservarlos, o Cancelar para volver sin guardarlos.")]
-        case .calaveritasGuardadas:
-            return [paso("calaveritas.coleccion", "Tus versos, a la mano", "Toca una calaverita para leerla completa. El símbolo de compartir junto a cada una envía su texto; también está disponible dentro del detalle.")]
-        case .generador:
-            return [paso("calaveritas.preparacion", "Tus recuerdos, hechos versos", "Guarda primero una ofrenda personalizada. Después elige la ofrenda y la persona, y toca Generar calaverita. Guardar conserva una versión con nombre; Compartir envía su texto. En Guardadas encontrarás tu colección.")]
         case .misOfrendas:
             return [paso("ofrendas.crear", "Crea otro recuerdo", "Crear empieza una ofrenda personalizada independiente. Cada ofrenda conserva sus fotos, gustos y elementos."),
                     paso("ofrendas.eliminar", "Administra tus ofrendas", "Eliminar ofrenda activa los controles para borrar una de la lista. Terminar de eliminar sale de ese modo. El check de cada ofrenda decide cuál aparece en la pantalla principal.")]

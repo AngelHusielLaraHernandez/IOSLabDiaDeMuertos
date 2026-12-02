@@ -30,13 +30,8 @@ final class FotosMarcosStore {
         // Inicializamos el actor pasándole el ID para que sepa en qué carpeta guardar
         self.archivos = ArchivoFotosMarcos(idOfrenda: idOfrenda, directorio: directorio)
         
-        let ejemplos = Self.cargarEjemplos()
-        self.predeterminadas = ejemplos
-        self.fotos = ejemplos
-        
-        Task {
-            await cargar()
-        }
+        self.predeterminadas = Self.ejemplos
+        self.fotos = Self.ejemplos
     }
     
     func cargar() async {
@@ -48,11 +43,10 @@ final class FotosMarcosStore {
         cargando = true
         defer { cargando = false }
         do {
-            let datos = try await archivos.cargar()
-            let configuracionGuardada = try await archivos.cargarConfiguracion()
+            let (miniaturas, configuracionGuardada) = try await archivos.cargar()
             var recuperadas = predeterminadas
             for marco in MarcoOfrenda.allCases {
-                if let data = datos[marco.rawValue], let cgImage = PhotoProcessor.thumbnail(from: data, maxPixelSize: 1024) {
+                if let cgImage = miniaturas[marco.rawValue] {
                     recuperadas[marco] = FotoMarco(imagen: UIImage(cgImage: cgImage))
                 }
             }
@@ -123,7 +117,7 @@ final class FotosMarcosStore {
         }
     }
 
-    private static func cargarEjemplos() -> [MarcoOfrenda: FotoMarco] {
+    private static let ejemplos: [MarcoOfrenda: FotoMarco] = {
         var resultado: [MarcoOfrenda: FotoMarco] = [:]
         for marco in MarcoOfrenda.allCases {
             let nombre = marco == .izquierdo ? "RetratoIzquierdo" : "RetratoDerecho"
@@ -145,7 +139,7 @@ final class FotosMarcosStore {
             resultado[marco] = FotoMarco(imagen: ajustada, esPredeterminada: true)
         }
         return resultado
-    }
+    }()
 }
 
 
@@ -167,9 +161,9 @@ private actor ArchivoFotosMarcos {
         }
     }
 
-    func cargar() throws -> [String: Data] {
+    func cargar() throws -> ([String: CGImage], Data?) {
         let carpeta = try carpeta
-        var resultado: [String: Data] = [:]
+        var resultado: [String: CGImage] = [:]
         let configuracion = try cargarConfiguracion()
         let objeto = configuracion.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
         let archivos = objeto?["archivosFotos"] as? [String: String] ?? [:]
@@ -178,10 +172,11 @@ private actor ArchivoFotosMarcos {
             guard archivo == (archivo as NSString).lastPathComponent else { continue }
             let url = carpeta.appendingPathComponent(archivo)
             if FileManager.default.fileExists(atPath: url.path) {
-                resultado[nombre] = try Data(contentsOf: url)
+                let datos = try Data(contentsOf: url)
+                resultado[nombre] = PhotoProcessor.thumbnail(from: datos, maxPixelSize: 1024)
             }
         }
-        return resultado
+        return (resultado, configuracion)
     }
 
     func cargarConfiguracion() throws -> Data? {

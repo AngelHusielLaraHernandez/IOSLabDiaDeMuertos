@@ -29,27 +29,6 @@ extension OfrendaCatalog {
         )
     ]
 
-    static let historiaCalaveritasLiterarias: [HitoHistorico] = [
-        HitoHistorico(
-            epoca: "Siglo XIX", titulo: "La crítica se escribe en verso",
-            descripcion: "La UAM cita una de las publicaciones antiguas de calaveritas en El Socialista de Guadalajara, en 1849. Es una referencia de circulación impresa, no una prueba de que todo el género se inventara allí ese año.",
-            colorPunto: .yellow,
-            fuentes: [fuenteCalavera(ReferenciasOfrenda.literaria, periodo: "Publicación documentada")]
-        ),
-        HitoHistorico(
-            epoca: "Gráfica popular", titulo: "Manilla, Posada y los impresos",
-            descripcion: "Los grabadores Manuel Manilla y José Guadalupe Posada emplearon calaveras para comentar la vida pública. Sus ilustraciones acompañaron diversos textos; no se atribuye a Posada la invención de la calaverita literaria.",
-            colorPunto: .orange,
-            fuentes: [fuenteCalavera(ReferenciasOfrenda.grabado, periodo: "Siglos XIX y XX")]
-        ),
-        HitoHistorico(
-            epoca: "Práctica literaria", titulo: "Ingenio, sátira y homenaje",
-            descripcion: "Los versos imaginan un encuentro con la Muerte para hablar de rasgos personales y situaciones sociales. La crítica humorística y el homenaje afectuoso son posibilidades del género, no una receta única de rima.",
-            colorPunto: .purple,
-            fuentes: [fuenteCalavera(ReferenciasOfrenda.literaria, periodo: "Características del género")]
-        )
-    ]
-
     private static func fuenteCalavera(_ fuente: FuenteCultural, periodo: String) -> FuenteDocumental {
         FuenteDocumental(periodo: periodo, titulo: fuente.titulo,
                          detalle: "Publicación institucional. Consultada el 28 de octubre de 2026.",

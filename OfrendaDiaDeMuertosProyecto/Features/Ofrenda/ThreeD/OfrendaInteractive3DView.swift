@@ -27,6 +27,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
     var ocultarParedDeFondo: Bool = true
     var configuracionMarcos = ConfiguracionMarcos()
     var seleccionElementos = ConfiguracionElementosOfrenda()
+    var isActive = true
     var isObscured = false
     var renderSession: OfrendaRenderSession?
 
@@ -34,12 +35,13 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {
         let host = OfrendaRenderHost()
-        context.coordinator.mount(self, in: host)
+        context.coordinator.update(self, in: host)
         return host
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        context.coordinator.update(self)
+        guard let host = view as? OfrendaRenderHost else { return }
+        context.coordinator.update(self, in: host)
     }
 
     static func dismantleUIView(_ view: UIView, coordinator: Coordinator) {
@@ -61,7 +63,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             self.session = session ?? OfrendaRenderSession()
         }
 
-        func mount(_ parent: OfrendaInteractive3DView, in host: OfrendaRenderHost) {
+        private func mount(_ parent: OfrendaInteractive3DView, in host: OfrendaRenderHost) {
             let renderer = session.mount(owner: owner, host: host) {
                 let renderer = Renderer(parent: parent, session: session)
                 let view = OfferingInteractiveARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
@@ -78,9 +80,12 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             renderer.bind(to: parent, newOwner: true)
         }
 
-        func update(_ parent: OfrendaInteractive3DView) {
-            guard session.owns(owner) else { return }
-            renderer?.bind(to: parent, newOwner: false)
+        func update(_ parent: OfrendaInteractive3DView, in host: OfrendaRenderHost) {
+            if session.owns(owner) {
+                renderer?.bind(to: parent, newOwner: false)
+            } else if parent.isActive {
+                mount(parent, in: host)
+            }
         }
 
         private func hostDidChange() {
@@ -189,7 +194,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             reduceMotion = parent.reduceMotion
             onSeleccionarMarco = parent.onSeleccionarMarco
             photoFrames.onError = parent.onErrorFoto
-            setObscured(parent.isObscured)
+            setObscured(parent.isObscured || !parent.isActive)
             setConfiguracion(parent.configuracionMarcos)
             setSeleccion(parent.seleccionElementos)
             setFotos(parent.fotosMarcos)
@@ -373,16 +378,15 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
 
         func applyVisibility() {
             let obscured = requestedObscured || renderSession?.isInspecting == true
-            guard isObscured != obscured, let view, let sceneAnchor else { return }
+            guard isObscured != obscured, let sceneAnchor else { return }
             isObscured = obscured
+            sceneAnchor.isEnabled = !obscured
             if obscured {
                 cancelarCaptura()
                 cancelFocus()
                 pendingPublication?.cancel()
                 pendingPublication = nil
-                view.scene.removeAnchor(sceneAnchor)
             } else {
-                view.scene.addAnchor(sceneAnchor)
                 updateCamera()
                 notifyLoadState()
             }

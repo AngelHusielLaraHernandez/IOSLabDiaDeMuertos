@@ -59,6 +59,4 @@ final class ProgresoRecorridoStore: ObservableObject {
     func registrar(nombres: Set<String>) {
         for nombre in nombres { visitar(nombre: nombre) }
     }
-
-    func desbloqueada(_ celebracion: CelebracionCultural) -> Bool { cantidad >= celebracion.historiasRequeridas }
 }

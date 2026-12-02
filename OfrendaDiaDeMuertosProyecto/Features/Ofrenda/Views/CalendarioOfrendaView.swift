@@ -97,7 +97,7 @@ private struct FechasMuertosView: View {
                         .font(.footnote).frame(minHeight: 44, alignment: .leading)
                 }.padding(24).frame(maxWidth: 640, alignment: .leading).frame(maxWidth: .infinity)
             }
-            .background(AppTheme.background.ignoresSafeArea())
+            .fondoAplicacion()
             .navigationTitle("Fechas para recordar").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Listo") { dismiss() } } }
         }

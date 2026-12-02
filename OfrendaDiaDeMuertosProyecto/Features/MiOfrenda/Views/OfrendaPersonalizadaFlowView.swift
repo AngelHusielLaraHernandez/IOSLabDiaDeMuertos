@@ -102,7 +102,7 @@ struct OfrendaPersonalizadaFlowView: View {
         }
         .navigationBarBackButtonHidden(paso != .retrato)
         .navigationBarTitleDisplayMode(.inline)
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .ilustracionesOfrenda(activa: isActive && !pickerAbierto && paso != .ajusteFoto)
         .animation(paso == .elementos || paso == .resultado ? nil : .easeInOut(duration: 0.2), value: paso)
         .task {

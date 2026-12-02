@@ -33,7 +33,6 @@ enum ReferenciasOfrenda {
     static let agave = FuenteCultural(titulo: "UNESCO · Paisaje de agaves e instalaciones de Tequila", url: URL(string: "https://whc.unesco.org/en/list/1209/")!)
     static let azucar = FuenteCultural(titulo: "Agricultura · Calaverita de azúcar, dulce sabor de la muerte", url: URL(string: "https://www.gob.mx/agricultura/articulos/calaverita-de-azucar-dulce-sabor-de-la-muerte")!)
     static let alfenique = FuenteCultural(titulo: "Ayuntamiento de Toluca · Una dulce tradición viva", url: URL(string: "https://www2.toluca.gob.mx/alfenique-en-toluca-una-dulce-tradicion-viva-desde-hace-400-anos/")!)
-    static let literaria = FuenteCultural(titulo: "UAM Iztapalapa · Cemanáhuac 65: No es de azúcar, es de letras", url: URL(string: "https://ceu2.izt.uam.mx/wp-content/uploads/2023/12/Cemanahuac_65_web.pdf")!)
     static let grabado = FuenteCultural(titulo: "Archivo General de la Nación · La imagen de la calavera en México", url: URL(string: "https://www.gob.mx/agn/articulos/la-resignificacion-de-la-imagen-de-la-calavera-en-mexico")!)
 }
 

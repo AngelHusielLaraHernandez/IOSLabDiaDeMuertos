@@ -1,10 +1,10 @@
 # Ofrenda Día de Muertos · Guía completa del proyecto
 
-> Documentación actualizada el **25 de octubre de 2026**. Actualmente tenemos **105 archivos Swift** dentro de la carpeta de la aplicación; las integraciones posteriores al inventario inicial se explican en las secciones finales.
+> **Estado al 1 de diciembre de 2026.** La app tiene tres pestañas: Ofrenda, Mi ofrenda y Créditos. Los elementos se consultan desde «Explora por tu cuenta» o desde las etiquetas del altar. Se retiraron Historias (Elementos y Celebraciones) y la generación de calaveritas literarias. El inventario y las secciones de esas funciones más abajo describen versiones anteriores.
 
 Te explico cómo quedó organizado el proyecto, esto porque ya se movieron varios archivos y también se separaron responsabilidades que antes estaban juntas. La idea de este README es que cualquiera del equipo pueda abrirlo, entender cómo funciona la aplicación y saber dónde hacer un cambio sin tener que revisar todo desde cero.
 
-En nuestro caso estamos trabajando una aplicación didáctica sobre las ofrendas del Día de Muertos. Queremos que el usuario pueda ver el altar en 3D, acercarse a sus elementos y conocer su historia, su significado y cómo se han integrado a la tradición. Además de esto, dejamos una sección opcional para recordar a alguien mediante una fotografía, sus gustos y una calaverita literaria.
+En nuestro caso estamos trabajando una aplicación didáctica sobre las ofrendas del Día de Muertos. Queremos que el usuario pueda ver el altar en 3D, acercarse a sus elementos y conocer su historia, su significado y cómo se han integrado a la tradición. Además de esto, dejamos una sección opcional para recordar a alguien mediante una fotografía, sus gustos y los elementos que quiere incluir.
 
 Este documento describe lo que tenemos implementado actualmente. Cuando una parte todavía tiene limitaciones o depende de un recurso externo al repositorio, lo explico en su sección para que tengamos claro con qué contamos.
 
@@ -264,7 +264,6 @@ OfrendaDiaDeMuertosProyecto/
 │   ├── Resources/
 │   │   ├── Models/
 │   │   │   ├── Ofrenda.usdz
-│   │   │   └── foto.usdz
 │   │   ├── Portraits/
 │   │   │   ├── RetratoIzquierdo.png
 │   │   │   └── RetratoDerecho.png
@@ -668,7 +667,7 @@ El archivo también define `AssetError.notFound` con una descripción para el ca
 
 `clearCachedModels()` retira los modelos guardados en la caché. No borra archivos ni garantiza que se libere toda la memoria gráfica inmediatamente: un visor activo puede seguir conservando su clon, y las tareas pendientes tienen su propia referencia.
 
-Si cambiamos el nombre de Ofrenda.usdz, hay que revisar las llamadas a este cargador. foto.usdz se conserva como recurso histórico sin uso en el recorrido actual. La búsqueda actual usa el nombre y la extensión; no recibe una ruta arbitraria desde el usuario.
+Si cambiamos el nombre de Ofrenda.usdz, hay que revisar las llamadas a este cargador. El antiguo modelo de retrato separado se retiró del proyecto. La búsqueda actual usa el nombre y la extensión; no recibe una ruta arbitraria desde el usuario.
 
 ### 19. OfrendaRenderConfiguration.swift
 
@@ -1263,14 +1262,6 @@ La inspección del recurso utilizada en la revisión registró 131 mallas, 516,5
 Las imágenes descomprimidas, las mipmaps, los buffers de geometría y la escena activa también consumen memoria. Por eso, reducir el peso del archivo comprimido no siempre reduce en la misma proporción el costo de mostrarlo.
 
 Los Swift aplican ajustes de presentación, materiales y luces al cargar el recurso. No ejecutan una reducción de polígonos ni reconstruyen automáticamente el modelo de Blender.
-
-### Resources/Models/foto.usdz
-
-**Recurso:** [foto.usdz](OfrendaDiaDeMuertosProyecto/Resources/Models/foto.usdz)
-
-Se conserva como recurso histórico de la primera integración de un retrato separado. Los recorridos actuales ya no lo cargan: las fotos se montan sobre los dos marcos que contiene `Ofrenda.usdz`.
-
-Su presencia no implica que siga activo. Para modificar las fotos actuales se revisan `OfrendaPhotoFrames` y el almacén compartido.
 
 ### Nombres que utiliza el código dentro del modelo
 
@@ -1887,7 +1878,7 @@ Las fotos viven en `FotosMarcosStore.shared`. El altar principal, el flujo de pe
 
 En el perfil podemos elegir qué marco representa a la persona recordada. Su foto se sincroniza con ese marco; el otro retrato conserva su imagen. Restablecer elimina la copia personalizada y recupera el ejemplo, sin dejar un espacio vacío.
 
-`foto.usdz` permanece como recurso histórico, pero ya no se instancia en los recorridos actuales. Los dos visores muestran las fotos dentro de los marcos originales de `Ofrenda.usdz`.
+El antiguo modelo `foto.usdz` se retiró del proyecto. Los dos visores muestran las fotos dentro de los marcos originales de `Ofrenda.usdz`.
 
 ### 50. MarcoPhotoControls.swift
 

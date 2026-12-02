@@ -26,7 +26,6 @@ struct MiOfrendaFinalView: View {
     @State private var loadState: ModelLoadState = .loading
     @State private var errorFoto: String?
     
-    private let colorFondo = AppTheme.background
     private let colorTarjeta = AppTheme.surface
     private let colorAcento = AppTheme.accent
     private let colorTextoSec = AppTheme.secondaryText
@@ -122,11 +121,6 @@ struct MiOfrendaFinalView: View {
                     }
                     .padding(.horizontal, 24)
                     
-                    Text("Al guardar, podrás crear y conservar sus versos en la pestaña Calaveritas.")
-                        .font(.subheadline)
-                        .foregroundStyle(colorTextoSec)
-                        .padding(.horizontal, 24)
-
                     Button {
                         guardando = true
                         Task { @MainActor in
@@ -154,7 +148,7 @@ struct MiOfrendaFinalView: View {
         }
         .disabled(guardando)
         .interactiveDismissDisabled(guardando)
-        .background(colorFondo.ignoresSafeArea())
+        .fondoAplicacion()
         .preferredColorScheme(.dark)
         .onChange(of: isActive) { _, active in if !active { loadState = .loading } }
         .alert("No se pudo guardar la ofrenda", isPresented: Binding(

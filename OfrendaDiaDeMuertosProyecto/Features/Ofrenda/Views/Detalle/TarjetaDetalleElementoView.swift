@@ -34,9 +34,9 @@ struct TarjetaDetalleElementoView: View {
                 }
             }
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .ilustracionesOfrenda(activa: exploracion.lugar == nil)
-        .guiaContextual(elemento.esElementoDelAltar ? (elemento.nombre == "Calaveritas" ? .azucar : .ficha) : .literaria)
+        .guiaContextual(elemento.nombre == "Calaveritas" ? .azucar : .ficha)
         .environmentObject(exploracion)
         .environmentObject(lector)
         .onChange(of: scenePhase) { _, fase in if fase != .active { lector.detener() } }
@@ -50,16 +50,15 @@ struct TarjetaDetalleElementoView: View {
                razon == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue { lector.detener() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in lector.detener() }
+        .task { await fotosMarcos.cargar() }
         .onDisappear { lector.detener() }
         .fullScreenCover(item: $exploracion.lugar) { lugar in ExploradorLugarView(lugar: lugar) }
     }
 
-    @ViewBuilder private func modelo(altura: CGFloat) -> some View {
-        if elemento.esElementoDelAltar {
-            Elemento3DView(elemento: elemento, fotosMarcos: fotosMarcos, renderSession: renderSession, isActive: exploracion.lugar == nil)
-                .frame(height: altura).padding(.horizontal, 24).padding(.top, 16)
-                .objetivoGuiaContextual("ficha.modelo")
-        }
+    private func modelo(altura: CGFloat) -> some View {
+        Elemento3DView(elemento: elemento, fotosMarcos: fotosMarcos, renderSession: renderSession, isActive: exploracion.lugar == nil)
+            .frame(height: altura).padding(.horizontal, 24).padding(.top, 16)
+            .objetivoGuiaContextual("ficha.modelo")
     }
 
     @ViewBuilder private var contenido: some View {
@@ -72,7 +71,6 @@ struct TarjetaDetalleElementoView: View {
         case "Retrato": RetratoView(textoBotonCerrar: textoBotonCerrar)
         case "Papel", "Papel picado": PapelView(textoBotonCerrar: textoBotonCerrar)
         case "Calaveritas": CalaveritasView(textoBotonCerrar: textoBotonCerrar)
-        case "Calaveritas literarias": CalaveritaLiterariaView(textoBotonCerrar: textoBotonCerrar)
         case "Caña de azúcar": CanaDeAzucarView(textoBotonCerrar: textoBotonCerrar)
         case "Frutas": FrutasView(textoBotonCerrar: textoBotonCerrar)
         case "Incienso": InciensoView(textoBotonCerrar: textoBotonCerrar)

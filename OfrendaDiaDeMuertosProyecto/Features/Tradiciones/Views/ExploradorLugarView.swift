@@ -48,13 +48,13 @@ struct ExploradorLugarView: View {
                             .mapStyle(modo == .satelite ? .imagery(elevation: .realistic) : .standard(elevation: .flat))
                             .mapControls { MapCompass(); MapScaleView() }
                     } else {
-                        Color(AppTheme.background)
+                        Color.clear
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityIdentifier("tradicion.mapa.\(lugar.id)")
             }
-            .background(AppTheme.background)
+            .fondoAplicacion()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 PanelInformacionMapa(alturaMaxima: geometria.size.height * 0.42) {
                 VStack(alignment: .leading, spacing: 10) {

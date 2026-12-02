@@ -14,7 +14,6 @@ struct GustosRecuerdosView: View {
     let onVolver: () -> Void
     let onSalir: () -> Void
 
-    private let colorFondo = AppTheme.background
     private let colorTarjeta = AppTheme.surface
     private let colorAcento = AppTheme.accent
     private let colorTextoSec = AppTheme.secondaryText
@@ -124,7 +123,7 @@ struct GustosRecuerdosView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(colorFondo.ignoresSafeArea())
+        .fondoAplicacion()
         .preferredColorScheme(.dark)
         .task {
             await elementosStore.cargar()

@@ -32,7 +32,7 @@ enum PasoGuiaOfrenda: Int, CaseIterable, Identifiable {
         case .fotografias: "Aquí eliges uno o dos marcos y cambias sus fotos. También puedes tocar los marcos directamente cuando sus controles están visibles."
         case .vistaLimpia: "El ojo oculta las etiquetas y los botones sobre el altar para apreciarlo completo. Otro toque los vuelve a mostrar."
         case .compartir: "El botón de compartir encuadra toda la ofrenda y prepara una imagen sin botones. Después abre las opciones para compartirla."
-        case .personalizar: "Desde Mi ofrenda puedes guardar tus fotos, gustos y elementos. Con esos datos, Calaveritas te permite crear tus versos. Historias reúne las fichas y Créditos te permite volver a ver esta guía."
+        case .personalizar: "Desde Mi ofrenda puedes guardar tus fotos, gustos y elementos. Toca el contador de la ofrenda para abrir la lista de elementos."
         }
     }
 }

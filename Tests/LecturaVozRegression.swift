@@ -54,7 +54,6 @@ struct LecturaVozRegression {
         let copal = TradicionesCatalog.vinculo(para: "Incienso y copal")!
         comprobar(TextoLecturaOfrenda.mapa(para: "Incienso y copal").contains(copal.origen),
                   "Escuchar lee la misma explicación del origen que el mapa muestra")
-        comprobar(TextoLecturaOfrenda.mapa(para: "Calaveritas literarias").contains("Sin ubicación asociada"), "El tema literario no recibe un origen geográfico inventado")
         let lector = LectorVozOfrenda()
         comprobar(lector.estado == .inactivo, "No hay reproducción automática al crear la ficha")
         lector.escuchar(" ")

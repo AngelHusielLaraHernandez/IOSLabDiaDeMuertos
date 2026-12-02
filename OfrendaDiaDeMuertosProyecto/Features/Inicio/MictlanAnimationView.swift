@@ -19,6 +19,7 @@ struct MictlanAnimationView: UIViewRepresentable {
         configuration.userContentController.add(context.coordinator, name: "bookAction")
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.isOpaque = false
+        view.underPageBackgroundColor = .clear
         view.backgroundColor = .clear
         view.scrollView.backgroundColor = .clear
         view.scrollView.isScrollEnabled = false
