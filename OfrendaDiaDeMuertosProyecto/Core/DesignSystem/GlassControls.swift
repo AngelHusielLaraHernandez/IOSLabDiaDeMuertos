@@ -40,6 +40,7 @@ extension View {
         presentationDetents(detents)
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(32)
+            .presentationBackground { AppTheme.screenBackground }
             .preferredColorScheme(.dark)
             .tint(AppTheme.accent)
             .foregroundStyle(.white)

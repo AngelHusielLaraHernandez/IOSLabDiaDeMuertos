@@ -59,7 +59,7 @@ struct MarcosFotosView: View {
                 .padding(24)
             }.recortaIlustraciones()
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .guiaContextual(store.requiereIdentidad ? .marcos : .marcosGeneral)
         .ilustracionesOfrenda(activa: ajuste == nil && !pickerAbierto)
         .interactiveDismissDisabled(ocupado)

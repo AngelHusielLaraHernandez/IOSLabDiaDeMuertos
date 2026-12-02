@@ -25,10 +25,6 @@ class OfrendasManager: ObservableObject {
     var idModeloPrincipal: UUID { ofrendaPrincipal?.id ?? Self.ofrendaGeneralID }
 
 
-    var ofrendasParaCalaveritas: [PersonalizacionOfrenda] {
-        ofrendasGuardadas.filter(\.estaCompleta)
-    }
-    
     private let urlGuardado: URL
     private let urlSeleccion: URL
 

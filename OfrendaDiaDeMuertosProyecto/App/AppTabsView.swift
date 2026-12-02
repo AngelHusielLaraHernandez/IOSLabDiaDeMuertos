@@ -8,13 +8,15 @@
 import SwiftUI
 
 private enum AppTab: Hashable {
-    case ofrenda, historias, miOfrenda, calaveritas, creditos
+    case ofrenda, miOfrenda, social, creditos
 }
 
 struct AppTabsView: View {
     @StateObject private var guia = GuiaOfrendaStore()
     @State private var renderSession = OfrendaRenderSession()
     @State private var tab: AppTab = .ofrenda
+    @Binding var enlaceSocial: EnlaceOfrendaSocial?
+    @State private var solicitudSocial: SolicitudCompartirSocial?
     @State private var elementoSeleccionado: ElementoOfrenda?
     @StateObject private var recorrido = ProgresoRecorridoStore()
     private var elementosVisitados: Binding<Set<String>> {
@@ -23,11 +25,9 @@ struct AppTabsView: View {
     
     // Manager global de las ofrendas
     @StateObject private var ofrendasManager = OfrendasManager()
-    @StateObject private var calaveritasStore = CalaveritasStore()
     
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
-    private let elementos = OfrendaCatalog.elementos
 
     var body: some View {
         TabView(selection: $tab) {
@@ -38,18 +38,15 @@ struct AppTabsView: View {
                     elementosVisitados: elementosVisitados,
                     elementoSeleccionado: $elementoSeleccionado,
                     onPersonalizar: { tab = .miOfrenda },
+                    onCompartirSocial: { solicitud in
+                        guia.actualizarDisponibilidad(false)
+                        solicitudSocial = solicitud
+                        tab = .social
+                    },
                     idOfrenda: ofrendasManager.idModeloPrincipal,
                     nombrePersona: ofrendasManager.ofrendaPrincipal?.nombre ?? ""
                 )
                 .id(ofrendasManager.versionPrincipal)
-            }
-            
-            Tab("Historias", systemImage: "text.book.closed", value: .historias) {
-                HistoriasView(
-                    isActive: tab == .historias && scenePhase == .active,
-                    elementos: elementos,
-                    elementoSeleccionado: $elementoSeleccionado
-                )
             }
             
             Tab("Mi ofrenda", systemImage: "heart", value: .miOfrenda) {
@@ -59,11 +56,9 @@ struct AppTabsView: View {
                     onSalir: { tab = .ofrenda }
                 )
             }
-            Tab("Calaveritas", systemImage: "pencil.and.outline", value: .calaveritas) {
-                CalaveritasLiterariasView(
-                    isActive: tab == .calaveritas && scenePhase == .active,
-                    onPersonalizar: { tab = .miOfrenda }
-                )
+            Tab("Social", systemImage: "person.2", value: .social) {
+                SocialView(renderSession: renderSession, isActive: tab == .social && scenePhase == .active,
+                           enlacePendiente: $enlaceSocial, solicitudCompartir: $solicitudSocial)
             }
             Tab("Créditos", systemImage: "person.3", value: .creditos) {
                 CreditosView {
@@ -85,8 +80,12 @@ struct AppTabsView: View {
         .environmentObject(guia)
         // 1. INYECTAMOS EL MANAGER A TODA LA APP
         .environmentObject(ofrendasManager)
-        .environmentObject(calaveritasStore)
-        .environmentObject(recorrido)
+        .onChange(of: enlaceSocial, initial: true) { _, enlace in
+            if enlace != nil {
+                guia.actualizarDisponibilidad(false)
+                tab = .social
+            }
+        }
         .onChange(of: elementoSeleccionado?.id) { _, id in
             if let id { recorrido.visitar(nombre: id) }
         }
@@ -97,8 +96,8 @@ struct AppTabsView: View {
                 elemento: elemento,
                 renderSession: renderSession,
                 // El detalle del altar usa las fotos de la misma ofrenda que se está mostrando.
-                fotosMarcos: FotosMarcosStore(idOfrenda: tab == .ofrenda ? ofrendasManager.idModeloPrincipal : OfrendasManager.ofrendaGeneralID),
-                textoBotonCerrar: tab == .historias ? "Volver a historias" : "Volver a la ofrenda"
+                fotosMarcos: FotosMarcosStore(idOfrenda: ofrendasManager.idModeloPrincipal),
+                textoBotonCerrar: "Volver a la ofrenda"
             )
             .ofrendaSheet(detents: dynamicTypeSize.isAccessibilitySize ? [.large] : [.fraction(0.82), .large])
         }
@@ -114,11 +113,11 @@ private struct OfrendaPrincipalTabView: View {
     @Binding var elementosVisitados: Set<String>
     @Binding var elementoSeleccionado: ElementoOfrenda?
     let onPersonalizar: () -> Void
+    let onCompartirSocial: (SolicitudCompartirSocial) -> Void
     let nombrePersona: String
 
     @State private var elementosStore: ElementosOfrendaStore
     @State private var fotosMarcos: FotosMarcosStore
-
     private let elementos = OfrendaCatalog.elementosDelAltar
 
     init(renderSession: OfrendaRenderSession,
@@ -126,6 +125,7 @@ private struct OfrendaPrincipalTabView: View {
          elementosVisitados: Binding<Set<String>>,
          elementoSeleccionado: Binding<ElementoOfrenda?>,
          onPersonalizar: @escaping () -> Void,
+         onCompartirSocial: @escaping (SolicitudCompartirSocial) -> Void,
          idOfrenda: UUID,
          nombrePersona: String) {
         self.renderSession = renderSession
@@ -133,6 +133,7 @@ private struct OfrendaPrincipalTabView: View {
         self._elementosVisitados = elementosVisitados
         self._elementoSeleccionado = elementoSeleccionado
         self.onPersonalizar = onPersonalizar
+        self.onCompartirSocial = onCompartirSocial
         self.nombrePersona = nombrePersona
         _elementosStore = State(initialValue: ElementosOfrendaStore(idOfrenda: idOfrenda))
         _fotosMarcos = State(initialValue: FotosMarcosStore(idOfrenda: idOfrenda))
@@ -154,7 +155,8 @@ private struct OfrendaPrincipalTabView: View {
             isActive: isActive,
             elementosVisitados: $elementosVisitados,
             elementoSeleccionado: $elementoSeleccionado,
-            onPersonalizar: onPersonalizar
+            onPersonalizar: onPersonalizar,
+            onCompartirSocial: onCompartirSocial
         )
         .task { await elementosStore.cargar() }
         .onChange(of: elementosStore.configuracion) { _, seleccion in

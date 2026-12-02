@@ -49,7 +49,7 @@ struct ListaMisOfrendasView: View {
                         .objetivoGuiaContextual("ofrendas.crear")
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .listRowBackground(AppTheme.background)
+                    .listRowBackground(Color.clear)
                 }
                 Section {
                     Button {
@@ -95,7 +95,7 @@ struct ListaMisOfrendasView: View {
                             }
                             .ofrendaPrimaryAction()
                         }
-                        .listRowBackground(AppTheme.background)
+                        .listRowBackground(Color.clear)
                     } else {
                         ForEach(ofrendasManager.ofrendasGuardadas) { ofrenda in
                             HStack(spacing: 8) {
@@ -141,7 +141,7 @@ struct ListaMisOfrendasView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(AppTheme.background.ignoresSafeArea())
+            .fondoAplicacion()
             .navigationTitle("Mis ofrendas")
             .environment(\.editMode, $editMode)
             .safeAreaInset(edge: .bottom) {

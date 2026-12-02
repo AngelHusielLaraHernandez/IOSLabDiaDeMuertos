@@ -1,10 +1,10 @@
 # Ofrenda Día de Muertos · Guía completa del proyecto
 
-> Documentación actualizada el **25 de octubre de 2026**. Actualmente tenemos **105 archivos Swift** dentro de la carpeta de la aplicación; las integraciones posteriores al inventario inicial se explican en las secciones finales.
+> **Estado al 1 de diciembre de 2026.** La app tiene tres pestañas: Ofrenda, Mi ofrenda y Créditos. Los elementos se consultan desde «Explora por tu cuenta» o desde las etiquetas del altar. Se retiraron Historias (Elementos y Celebraciones) y la generación de calaveritas literarias. El inventario y las secciones de esas funciones más abajo describen versiones anteriores.
 
 Te explico cómo quedó organizado el proyecto, esto porque ya se movieron varios archivos y también se separaron responsabilidades que antes estaban juntas. La idea de este README es que cualquiera del equipo pueda abrirlo, entender cómo funciona la aplicación y saber dónde hacer un cambio sin tener que revisar todo desde cero.
 
-En nuestro caso estamos trabajando una aplicación didáctica sobre las ofrendas del Día de Muertos. Queremos que el usuario pueda ver el altar en 3D, acercarse a sus elementos y conocer su historia, su significado y cómo se han integrado a la tradición. Además de esto, dejamos una sección opcional para recordar a alguien mediante una fotografía, sus gustos y una calaverita literaria.
+En nuestro caso estamos trabajando una aplicación didáctica sobre las ofrendas del Día de Muertos. Queremos que el usuario pueda ver el altar en 3D, acercarse a sus elementos y conocer su historia, su significado y cómo se han integrado a la tradición. Además de esto, dejamos una sección opcional para recordar a alguien mediante una fotografía, sus gustos y los elementos que quiere incluir.
 
 Este documento describe lo que tenemos implementado actualmente. Cuando una parte todavía tiene limitaciones o depende de un recurso externo al repositorio, lo explico en su sección para que tengamos claro con qué contamos.
 
@@ -58,11 +58,7 @@ Al abrir la app vemos una entrada animada al Mictlán, hecha con HTML, CSS, SVG 
 
 Tenemos **13 grupos físicos del altar**: Flores, Retrato, Velas, Papel, Agua y sal, Calaveritas de azúcar, Pan, Comida, Caña de azúcar, Frutas, Incienso, Cigarro y Tequila. Los ocho primeros pertenecen a la vista general. Los cinco últimos aparecen al acercar la cámara a un factor de 0.9 o menor, si su objeto está en el encuadre y cabe su etiqueta.
 
-<<<<<<< HEAD
-Cada uno tiene su tarjeta. En doce casos usamos las secciones **Historia, Significado e Indagar**. Calaveritas de azúcar tiene **Significado, Elaboración, Historia e Indagar**. La lectura literaria aparece por separado en Historias, con Ejemplo, Origen y Estructura; no agrega un objeto al altar ni aumenta los 13 grupos del recorrido.
-=======
 Cada grupo tiene su tarjeta. Doce utilizan **Historia, Significado, Conocer más y Mapa**. Calaveritas de azúcar tiene **Significado, Historia, Mapa y Conocer más**; Significado incluye también la elaboración. Las calaveritas literarias tienen una ficha independiente en Historias con **Ejemplo, Origen, Estructura y Conocer más**, sin otro objeto 3D.
->>>>>>> main
 
 La personalización es opcional para recorrer la aplicación. Si decidimos entrar a ese flujo, la interfaz permite conservar la foto de ejemplo y pide nombre para continuar desde el retrato, y una comida favorita para pasar de gustos a sugerencias. Las aficiones y el recuerdo compartido complementan esa información.
 
@@ -268,7 +264,6 @@ OfrendaDiaDeMuertosProyecto/
 │   ├── Resources/
 │   │   ├── Models/
 │   │   │   ├── Ofrenda.usdz
-│   │   │   └── foto.usdz
 │   │   ├── Portraits/
 │   │   │   ├── RetratoIzquierdo.png
 │   │   │   └── RetratoDerecho.png
@@ -536,11 +531,7 @@ Si el HTML no aparece en el bundle, el archivo no dibuja una pantalla de error p
 
 `HistoriasView` recibe `elementos` y el binding `elementoSeleccionado`. Dibuja el encabezado Historias de la ofrenda y una tarjeta por tema, con icono, nombre, subtítulo temático y flecha. `subtituloPara` agrupa los objetos por guiar el camino, recibir con cariño, compartir la mesa y mantener la memoria.
 
-<<<<<<< HEAD
-Al tocar una tarjeta actualiza la selección compartida de `AppTabsView`; la hoja muestra las mismas secciones culturales y el objeto 3D que usamos desde el altar. La lista conserva los 13 elementos aunque algunos estén ocultos en la personalización, más la lectura de Calaveritas literarias sin visor 3D. `OfrendaAssets.cloneElement` activa únicamente la copia de inspección; no cambia la visibilidad del objeto original ni guarda otra selección.
-=======
 Al tocar una tarjeta actualiza la selección compartida de `AppTabsView`. La lista conserva los 13 grupos físicos aunque algunos estén ocultos en la personalización y añade Calaveritas literarias como lectura independiente. Las fichas físicas muestran el mismo objeto 3D del altar; la literaria presenta únicamente su contenido cultural. `OfrendaAssets.cloneElement` activa solo la copia de inspección y no cambia la visibilidad del original ni guarda otra selección.
->>>>>>> main
 
 Las historias, los significados y las cronologías de los objetos siguen disponibles al tocar sus referencias sobre el altar. Por eso no vaciamos las vistas compartidas de detalle ni los datos de Ofrenda: también los necesita la pantalla principal.
 
@@ -676,7 +667,7 @@ El archivo también define `AssetError.notFound` con una descripción para el ca
 
 `clearCachedModels()` retira los modelos guardados en la caché. No borra archivos ni garantiza que se libere toda la memoria gráfica inmediatamente: un visor activo puede seguir conservando su clon, y las tareas pendientes tienen su propia referencia.
 
-Si cambiamos el nombre de Ofrenda.usdz, hay que revisar las llamadas a este cargador. foto.usdz se conserva como recurso histórico sin uso en el recorrido actual. La búsqueda actual usa el nombre y la extensión; no recibe una ruta arbitraria desde el usuario.
+Si cambiamos el nombre de Ofrenda.usdz, hay que revisar las llamadas a este cargador. El antiguo modelo de retrato separado se retiró del proyecto. La búsqueda actual usa el nombre y la extensión; no recibe una ruta arbitraria desde el usuario.
 
 ### 19. OfrendaRenderConfiguration.swift
 
@@ -1045,20 +1036,6 @@ Si más adelante se deciden separar, el cambio abarca catálogo, anclajes, selec
 
 **Archivo:** [Features/Ofrenda/Views/Elementos/CalaveritasView.swift](OfrendaDiaDeMuertosProyecto/Features/Ofrenda/Views/Elementos/CalaveritasView.swift)
 
-<<<<<<< HEAD
-Es la tarjeta específica de las calaveritas de dulce. Conserva `seccionActiva` y `mostrarFuentes`, y reutiliza el encabezado, el selector y la tarjeta de hitos.
-
-| Sección | Qué muestra |
-| --- | --- |
-| Significado | Simbolismo de las calaveritas de dulce y los nombres en su frente. |
-| Elaboración | Técnica de alfeñique y variedades. |
-| Historia | Contexto histórico del dulce. |
-| Indagar | Los hitos de `OfrendaCatalog.historiaCalaveritas`, sus fuentes y la ficha geográfica de Toluca. |
-
-La lectura del ejemplo fijo La Calaca jardinera pasó a `CalaveritaLiterariaView.swift`, aportado por Victor. Esa ficha usa la ilustración de papel y pluma, presenta Ejemplo, Origen y Estructura y no monta un visor 3D. El ejemplo sigue siendo estático: el poema personalizado se genera y guarda desde la pestaña Calaveritas mediante `CalaveritaGenerator` y `CalaveritasStore`.
-
-Si queremos editar los hitos y sus referencias, revisamos `CalaveritasHistoria.swift`. La separación de los 14 temas de Historias y los 13 grupos físicos del altar se documenta en la sección 31.
-=======
 Es la ficha de Calaveritas de azúcar. Conserva el ID Calaveritas para el objeto y el recorrido del altar.
 
 Su selector presenta:
@@ -1075,7 +1052,6 @@ Conserva `seccionActiva` y `mostrarFuentes`. Reutiliza el encabezado, el selecto
 `CalaveritaLiterariaView.swift` contiene la ficha literaria independiente, con Ejemplo, Origen, Estructura y Conocer más. Su ejemplo La Calaca jardinera es estático y utiliza `CalaveritaTextoView`; el poema personalizado se genera en la pestaña Calaveritas mediante `CalaveritaGenerator`. La ficha literaria usa `historiaCalaveritasLiterarias` y no monta un visor 3D.
 
 **Ficha literaria:** [CalaveritaLiterariaView.swift](OfrendaDiaDeMuertosProyecto/Features/Ofrenda/Views/Elementos/CalaveritaLiterariaView.swift)
->>>>>>> main
 
 ### 35. PanDeMuertoView.swift
 
@@ -1286,14 +1262,6 @@ La inspección del recurso utilizada en la revisión registró 131 mallas, 516,5
 Las imágenes descomprimidas, las mipmaps, los buffers de geometría y la escena activa también consumen memoria. Por eso, reducir el peso del archivo comprimido no siempre reduce en la misma proporción el costo de mostrarlo.
 
 Los Swift aplican ajustes de presentación, materiales y luces al cargar el recurso. No ejecutan una reducción de polígonos ni reconstruyen automáticamente el modelo de Blender.
-
-### Resources/Models/foto.usdz
-
-**Recurso:** [foto.usdz](OfrendaDiaDeMuertosProyecto/Resources/Models/foto.usdz)
-
-Se conserva como recurso histórico de la primera integración de un retrato separado. Los recorridos actuales ya no lo cargan: las fotos se montan sobre los dos marcos que contiene `Ofrenda.usdz`.
-
-Su presencia no implica que siga activo. Para modificar las fotos actuales se revisan `OfrendaPhotoFrames` y el almacén compartido.
 
 ### Nombres que utiliza el código dentro del modelo
 
@@ -1910,7 +1878,7 @@ Las fotos viven en `FotosMarcosStore.shared`. El altar principal, el flujo de pe
 
 En el perfil podemos elegir qué marco representa a la persona recordada. Su foto se sincroniza con ese marco; el otro retrato conserva su imagen. Restablecer elimina la copia personalizada y recupera el ejemplo, sin dejar un espacio vacío.
 
-`foto.usdz` permanece como recurso histórico, pero ya no se instancia en los recorridos actuales. Los dos visores muestran las fotos dentro de los marcos originales de `Ofrenda.usdz`.
+El antiguo modelo `foto.usdz` se retiró del proyecto. Los dos visores muestran las fotos dentro de los marcos originales de `Ofrenda.usdz`.
 
 ### 50. MarcoPhotoControls.swift
 
@@ -2275,11 +2243,7 @@ Con varios simuladores abiertos se puede elegir uno con `TASK_SIMULATOR_UDID`. S
 
 Ahora cada elemento conecta su historia con un lugar representativo. Esta relación no afirma que el objeto haya nacido únicamente ahí: en el altar conviven prácticas regionales, historias compartidas y decisiones de cada familia. Las 13 fichas de los grupos físicos tienen un vínculo, aunque varias comparten San Andrés Mixquic porque se apoyan en el mismo registro local documentado.
 
-<<<<<<< HEAD
-En Indagar encontramos primero la cronología y después Tradición en México. Ahí aparecen localidad, contexto, vista previa, Explorar lugar, Cómo llegar y fuentes. La ficha de calaveritas de azúcar también lo incorpora en Indagar, junto a Significado, Elaboración e Historia. Toluca se relaciona con las calaveritas de dulce, no se presenta como el origen de la poesía.
-=======
 En Conocer más encontramos la cronología y las fuentes documentales. La opción Mapa aparece antes de Conocer más y reúne Tradición en México, la localidad, el contexto, la vista previa, Explorar lugar y Cómo llegar. La ficha de calaveritas de azúcar también separa ambos recorridos. Toluca se relaciona con las calaveritas de dulce, no se presenta como el origen de la poesía.
->>>>>>> main
 
 Historias conserva Elementos y añade Celebraciones mediante un selector nativo. El catálogo incluye Megaofrenda UNAM, Altares de Huaquechula y Valle de Catrinas. El nombre general permite reunir altares y esculturas sin tratarlos como si fueran la misma expresión cultural.
 
@@ -2323,17 +2287,6 @@ No se incorporaron como hechos las comparaciones sin comprobar de 120,000 planta
 
 `Tests/TradicionesRegression.swift` prueba los archivos reales del catálogo y del recorrido con un UserDefaults independiente. Comprueba reapertura, visitas repetidas, alias, claves desconocidas, vínculos para los 13 elementos, umbrales de desbloqueo y correspondencia de los medios de transporte. Se ejecuta con `Scripts/probar-tradiciones.sh` en un simulador iOS abierto. La cobertura de imágenes y las rutas disponibles son respuestas de MapKit y se revisan también con la aplicación en ejecución.
 
-<<<<<<< HEAD
-## 31. Fusión de victor con angel: calaveritas y recorrido
-
-La integración conserva la ficha de calaveritas de azúcar y la lectura literaria independiente que agregó Victor. Historias reúne ahora 14 temas: los 13 elementos del altar y la lectura literaria adicional. `ElementoOfrenda.esElementoDelAltar` permite distinguirlos; `OfrendaCatalog.elementosDelAltar` entrega únicamente los 13 grupos físicos a la vista principal. Así no aparece un botón flotante para un objeto literario inexistente ni se cambia el total del recorrido o los desbloqueos.
-
-`CalaveritaLiterariaView.swift` conserva Ejemplo, Origen y Estructura, con su ilustración propia y sin pedir un objeto 3D. La pestaña Calaveritas sigue destinada a generar y guardar los poemas personalizados. El resaltado subrayado de los versos de Victor se conserva en `CalaveritaTextoView.swift`.
-
-`CalaveritasView.swift` se dedica al dulce: Significado, Elaboración e Historia conservan la separación de Victor; Indagar conserva la cronología, las fuentes y la ficha de Toluca que ya integrábamos. Toluca se sigue asociando al alfeñique, sin atribuirle el origen de la calaverita literaria.
-
-`TarjetaDetalleElementoView.swift` mantiene las vistas específicas de flores, velas, pan y los demás elementos. No se sustituyen sus historias y cronologías por fichas genéricas. El visor conserva su tamaño adaptable y se pausa al explorar un mapa. Las pruebas de Tradiciones comprueban también que los 14 temas y los 13 grupos físicos puedan convivir sin alterar el progreso.
-=======
 ## 31. Elegir la ofrenda principal desde Mi ofrenda
 
 El selector flotante de la pantalla principal se retiró. En Mis ofrendas encontramos un check para la Ofrenda general y otro junto a cada perfil guardado. Solo una opción permanece marcada. Tocar el check decide qué altar se muestra; tocar el nombre abre su edición. Al guardar un perfil volvemos a la lista para poder marcarlo, sin seleccionarlo automáticamente.
@@ -2671,4 +2624,3 @@ Una revisión final independiente emitió `ship` para este refinamiento local en
 En `CalaveritasLiterariasView` y `GuardarCalaveritaView`, el botón **?** pasa de la barra superior izquierda a la esquina inferior derecha mediante `safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0)`, con 24 puntos a la derecha y 8 de margen vertical. Conserva `AyudaGuiaContextualButton` y las guías `.generador` y `.guardarCalaverita`. La biblioteca de calaveritas guardadas conserva su interfaz y comportamiento.
 
 La compilación de este ajuste terminó con `BUILD SUCCEEDED` (`/private/tmp/ofrenda-ayuda/build.log`). En iPhone 17 Pro Max con iOS 26.5 se confirmó que ambos botones abren su guía; las capturas son `.impeccable/review/ayuda-calaveritas/phone-calaveritas.png` y `phone-guardar.png`. Quedan fuera de esta comprobación visual el teclado de software y iPad. Las 242 comprobaciones anteriores corresponden al ajuste de creación por retrato, no a este cambio. La revisión final independiente emitió `ship`, sin correcciones pendientes, para esta reubicación de ayuda en el iPhone indicado; el veredicto se limita a ese alcance.
->>>>>>> main

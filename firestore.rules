@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function invitado() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/miembros/$(request.auth.uid));
+    }
+    function moderador() {
+      return invitado() &&
+        get(/databases/$(database)/documents/miembros/$(request.auth.uid)).data.get('rol', '') == 'moderador';
+    }
+    function retratoValido(data, campo) {
+      return !(campo in data) || (data[campo] is bytes && data[campo].size() > 0 && data[campo].size() <= 100000);
+    }
+    function portadaValida(data) {
+      return !('portadaAltar' in data) || (data.portadaAltar is bytes &&
+        data.portadaAltar.size() > 0 && data.portadaAltar.size() <= 100000);
+    }
+    function propio(uid) {
+      return invitado() && request.auth.uid == uid;
+    }
+    function aliasValido(data) {
+      return data.autor is string &&
+        data.autor == get(/databases/$(database)/documents/miembros/$(request.auth.uid)).data.alias;
+    }
+    function fechaValida(data) {
+      return data.creada is timestamp &&
+        data.creada >= request.time - duration.value(5, 'm') &&
+        data.creada <= request.time + duration.value(5, 'm');
+    }
+    function publicacionExiste(id) {
+      return exists(/databases/$(database)/documents/publicaciones/$(id));
+    }
+    function ofrendaValida(data) {
+      return propio(data.propietario) &&
+        data.keys().hasOnly(['propietario', 'autor', 'titulo', 'recuerdo', 'modelo', 'elementos', 'creada', 'retratoIzquierdo', 'retratoDerecho', 'portadaAltar']) &&
+        aliasValido(data) &&
+        fechaValida(data) &&
+        data.titulo is string && data.titulo.size() > 0 && data.titulo.size() <= 100 &&
+        data.recuerdo is string && data.recuerdo.size() <= 800 &&
+        retratoValido(data, 'retratoIzquierdo') &&
+        retratoValido(data, 'retratoDerecho') &&
+        portadaValida(data) &&
+        data.modelo == 'Ofrenda-v1' &&
+        data.elementos is string && data.elementos.size() <= 1024;
+    }
+    match /ofrendasPorEnlace/{id} {
+      allow get: if invitado();
+      allow list: if propio(resource.data.propietario);
+      allow create: if id.matches('[a-f0-9-]{36}') && ofrendaValida(request.resource.data);
+      allow delete: if propio(resource.data.propietario);
+    }
+    match /miembros/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      match /marcas/{id} {
+        allow read, delete: if propio(uid);
+        allow create: if propio(uid) &&
+          request.resource.data.keys().hasOnly(['tipo', 'publicacion']) &&
+          request.resource.data.tipo in ['like', 'guardada'] &&
+          request.resource.data.publicacion is string &&
+          id == request.resource.data.tipo + '_' + request.resource.data.publicacion &&
+          publicacionExiste(request.resource.data.publicacion);
+      }
+    }
+    match /publicaciones/{id} {
+      allow read: if invitado();
+      allow create: if ofrendaValida(request.resource.data);
+      allow update: if propio(resource.data.propietario) &&
+        !('portadaAltar' in resource.data) &&
+        ('portadaAltar' in request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['portadaAltar']) &&
+        portadaValida(request.resource.data);
+      allow delete: if moderador() || propio(resource.data.propietario);
+      match /likes/{uid} {
+        allow read: if invitado() && publicacionExiste(id);
+        allow create, update: if propio(uid) && publicacionExiste(id) &&
+          request.resource.data.keys().hasOnly(['tipo']) && request.resource.data.tipo == 'like';
+        allow delete: if propio(uid);
+      }
+      match /comentarios/{comentario} {
+        allow read: if moderador() || (invitado() && publicacionExiste(id));
+        allow create: if publicacionExiste(id) && propio(request.resource.data.propietario) &&
+          request.resource.data.keys().hasOnly(['propietario', 'autor', 'texto', 'creada']) &&
+          aliasValido(request.resource.data) &&
+          fechaValida(request.resource.data) &&
+          request.resource.data.texto is string && request.resource.data.texto.size() > 0 &&
+          request.resource.data.texto.size() <= 500;
+        allow delete: if moderador() || propio(resource.data.propietario);
+      }
+    }
+    match /reportes/{id} {
+      allow read, delete: if moderador();
+      allow create: if propio(request.resource.data.reportante) &&
+        request.resource.data.keys().hasOnly(['reportante', 'publicacion', 'comentario', 'motivo', 'creada']) &&
+        request.resource.data.publicacion is string &&
+        request.resource.data.publicacion.matches('[a-f0-9-]{36}') &&
+        publicacionExiste(request.resource.data.publicacion) &&
+        request.resource.data.comentario is string &&
+        (request.resource.data.comentario == '' || (
+          request.resource.data.comentario.matches('[a-f0-9-]{36}') &&
+          exists(/databases/$(database)/documents/publicaciones/$(request.resource.data.publicacion)/comentarios/$(request.resource.data.comentario))
+        )) &&
+        request.resource.data.motivo in ['Contenido inapropiado', 'Datos personales', 'Acoso o spam', 'Otro'] &&
+        fechaValida(request.resource.data);
+    }
+  }
+}

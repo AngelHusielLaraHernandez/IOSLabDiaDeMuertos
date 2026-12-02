@@ -46,17 +46,6 @@ struct PersonalizacionOfrenda: Identifiable, Codable, Equatable {
         nombre = principal.nombre
         musicaFavorita = principal.musica
     }
-    func paraCalaverita(marco: MarcoOfrenda?) -> PersonalizacionOfrenda {
-        var resultado = self
-        if let retratos {
-            let elegido = marco.flatMap { retratos.visibles.contains($0) ? $0 : nil } ?? retratos.visibles[0]
-            let persona = retratos.persona(en: elegido)
-            resultado.nombre = persona.primerNombre
-            resultado.musicaFavorita = persona.musica
-        } else { resultado.nombre = IdentidadRetrato.primerNombre(de: nombre) }
-        resultado.retratos = nil
-        return resultado
-    }
 }
 
 struct Aficion: Identifiable, Hashable {

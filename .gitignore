@@ -68,3 +68,9 @@ fastlane/test_output
 # macOS
 .DS_Store
 **/.DS_Store
+
+# Configuración local de Firebase para la beta social
+/OfrendaDiaDeMuertosProyecto/Resources/GoogleService-Info.plist
+
+# Caché de despliegues locales de Firebase Hosting
+/.firebase/

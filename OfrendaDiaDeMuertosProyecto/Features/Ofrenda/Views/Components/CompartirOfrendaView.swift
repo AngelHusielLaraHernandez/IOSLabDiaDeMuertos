@@ -17,11 +17,23 @@ struct CapturaOfrenda: Identifiable {
     let titulo: String
 }
 
+struct SolicitudCompartirSocial: Identifiable {
+    var id: UUID { captura.id }
+    let captura: CapturaOfrenda
+    let ofrendaID: UUID
+    let elementos: ConfiguracionElementosOfrenda
+}
+
 struct CompartirOfrendaView: UIViewControllerRepresentable {
     let captura: CapturaOfrenda
+    let enlace: URL
+
+    var elementosCompartidos: [Any] {
+        [FuenteCapturaOfrenda(captura, enlace: enlace), enlace]
+    }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [FuenteCapturaOfrenda(captura)], applicationActivities: nil)
+        UIActivityViewController(activityItems: elementosCompartidos, applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) { }
@@ -30,7 +42,12 @@ struct CompartirOfrendaView: UIViewControllerRepresentable {
 
 private final class FuenteCapturaOfrenda: NSObject, UIActivityItemSource {
     private let captura: CapturaOfrenda
-    init(_ captura: CapturaOfrenda) { self.captura = captura }
+    private let enlace: URL
+
+    init(_ captura: CapturaOfrenda, enlace: URL) {
+        self.captura = captura
+        self.enlace = enlace
+    }
 
     func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
         captura.imagen
@@ -54,6 +71,8 @@ private final class FuenteCapturaOfrenda: NSObject, UIActivityItemSource {
     func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
         let metadata = LPLinkMetadata()
         metadata.title = captura.titulo
+        metadata.originalURL = enlace
+        metadata.url = enlace
         let imagen = NSItemProvider(object: captura.imagen)
         metadata.imageProvider = imagen
         metadata.iconProvider = imagen

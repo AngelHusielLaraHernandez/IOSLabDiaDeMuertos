@@ -16,9 +16,6 @@ env DEVELOPER_DIR="$desarrollador" SDKROOT="$sdk" xcrun swiftc \
   "$fuentes/Features/Ofrenda/Models/IdentidadRetrato.swift" \
   "$fuentes/Core/DesignSystem/IlustracionOfrenda.swift" \
   "$fuentes/Features/MiOfrenda/Services/OfrendasManager.swift" \
-  "$fuentes/Features/CalaveritasLiterarias/Models/CalaveritaGuardada.swift" \
-  "$fuentes/Features/CalaveritasLiterarias/Services/CalaveritasStore.swift" \
-  "$fuentes/Features/CalaveritasLiterarias/Services/CalaveritaGenerator.swift" \
   "$fuentes/Core/Images/PhotoProcessor.swift" \
   "$fuentes/Core/Images/PhotoCropGeometry.swift" \
   "$fuentes/Features/Ofrenda/Services/FotosMarcosStore.swift" \

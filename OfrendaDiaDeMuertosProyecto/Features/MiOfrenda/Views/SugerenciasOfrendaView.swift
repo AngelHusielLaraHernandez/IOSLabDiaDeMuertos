@@ -13,7 +13,6 @@ struct SugerenciasOfrendaView: View {
     let onVolver: () -> Void
     let onSalir: () -> Void
 
-    private let colorFondo = AppTheme.background
     private let colorTarjeta = AppTheme.surface
     private let colorAcento = AppTheme.accent
     private let colorTextoSec = AppTheme.secondaryText
@@ -107,7 +106,7 @@ struct SugerenciasOfrendaView: View {
                 .padding(.horizontal, 24).padding(.bottom, 24)
             }
         }.recortaIlustraciones()
-        .background(colorFondo.ignoresSafeArea())
+        .fondoAplicacion()
         .preferredColorScheme(.dark)
     }
 

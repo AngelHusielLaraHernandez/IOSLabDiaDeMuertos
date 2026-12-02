@@ -29,11 +29,11 @@ struct OfrendaView: View {
     @Binding var elementosVisitados: Set<String>
     @Binding var elementoSeleccionado: ElementoOfrenda?
     let onPersonalizar: () -> Void
+    let onCompartirSocial: (SolicitudCompartirSocial) -> Void
     @State private var mostrarRecorrido = false
     @State private var mostrarFechas = false
     @State private var mostrarReferencias = true
     @State private var solicitudCaptura: UUID?
-    @State private var capturaCompartida: CapturaOfrenda?
     @State private var errorCaptura: String?
 
     @State private var pendienteDelRecorrido: ElementoOfrenda?
@@ -68,7 +68,7 @@ struct OfrendaView: View {
             }
         }
         .foregroundStyle(.white)
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .onAppear { guia.actualizarDisponibilidad(isActive && loadState == .ready) }
         .onChange(of: loadState) { _, estado in guia.actualizarDisponibilidad(isActive && estado == .ready) }
         .onChange(of: guia.activa) { _, activa in
@@ -83,11 +83,7 @@ struct OfrendaView: View {
         .onChange(of: isActive) { _, active in
             guia.actualizarDisponibilidad(active && loadState == .ready)
             if !active { solicitudCaptura = nil }
-            if !active && elementoSeleccionado == nil {
-                focusRequest = nil
-                viewport = OfrendaViewportState()
-                loadState = .loading
-            }
+            if !active && elementoSeleccionado == nil { focusRequest = nil }
         }
         .onChange(of: elementoSeleccionado?.id) { _, selectedID in
             if selectedID == nil { focusRequest = nil }
@@ -105,12 +101,10 @@ struct OfrendaView: View {
                 let imagen = try await renderSession.capturarOfrenda()
                 try Task.checkCancellation()
                 let nombre = nombres
-                capturaCompartida = CapturaOfrenda(imagen: imagen, titulo: nombre.isEmpty ? "Mi ofrenda" : "La ofrenda de \(nombre)")
+                let captura = CapturaOfrenda(imagen: imagen, titulo: nombre.isEmpty ? "Mi ofrenda" : "La ofrenda de \(nombre)")
+                onCompartirSocial(.init(captura: captura, ofrendaID: fotosMarcos.idOfrenda, elementos: seleccionElementos))
             } catch is CancellationError { }
             catch { if !Task.isCancelled { errorCaptura = error.localizedDescription } }
-        }
-        .sheet(item: $capturaCompartida) { captura in
-            CompartirOfrendaView(captura: captura)
         }
         .alert("No se pudo capturar la ofrenda", isPresented: Binding(
             get: { errorCaptura != nil }, set: { if !$0 { errorCaptura = nil } }
@@ -120,7 +114,7 @@ struct OfrendaView: View {
             Text(errorCaptura ?? "")
         }
 
-        .ilustracionesOfrenda(activa: isActive && !mostrarRecorrido && !mostrarFechas && editorMarcos == nil && elementoSeleccionado == nil && capturaCompartida == nil && solicitudCaptura == nil)
+        .ilustracionesOfrenda(activa: isActive && !mostrarRecorrido && !mostrarFechas && editorMarcos == nil && elementoSeleccionado == nil && solicitudCaptura == nil)
         .sheet(isPresented: $mostrarRecorrido, onDismiss: {
             guard let elemento = pendienteDelRecorrido else { return }
             pendienteDelRecorrido = nil
@@ -145,6 +139,15 @@ struct OfrendaView: View {
         } message: {
             Text(errorFoto ?? "")
         }
+    }
+
+    private var iconoCompartir: some View {
+        Group {
+            if solicitudCaptura != nil { ProgressView().tint(AppTheme.accent) }
+            else { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)) }
+        }
+        .frame(width: 44, height: 44)
+        .contentShape(.circle)
     }
 
     private var contenido: some View {
@@ -172,19 +175,12 @@ struct OfrendaView: View {
                         .objetivoGuia(.vistaLimpia).id(PasoGuiaOfrenda.vistaLimpia)
                         .accessibilityValue(mostrarReferencias ? "Referencias visibles" : "Referencias ocultas")
                         .accessibilityHint("Muestra u oculta las etiquetas y los botones sobre el altar")
-                        Button { solicitudCaptura = UUID() } label: {
-                            Group {
-                                if solicitudCaptura != nil { ProgressView().tint(AppTheme.accent) }
-                                else { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)) }
-                            }
-                            .frame(width: 44, height: 44)
-                            .contentShape(.circle)
-                        }
+                        Button { solicitudCaptura = UUID() } label: { iconoCompartir }
                         .buttonStyle(.plain)
                         .glassEffect(.regular.interactive(), in: .circle)
                         .objetivoGuia(.compartir).id(PasoGuiaOfrenda.compartir)
                         .accessibilityLabel(solicitudCaptura == nil ? "Capturar y compartir ofrenda" : "Preparando captura")
-                        .accessibilityHint("Encuadra toda la ofrenda y abre las opciones para compartir su imagen")
+                        .accessibilityHint("Captura el altar y prepara la foto con el enlace para abrirlo en 3D")
                     }
                     // Los símbolos caben en sus blancos de toque sin limitar el texto de la pantalla.
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -196,7 +192,7 @@ struct OfrendaView: View {
                 Button { mostrarRecorrido = true } label: {
                     VStack(alignment: .leading, spacing: 7) {
                         HStack(spacing: 10) {
-                            Text(elementosVisibles.isEmpty ? "Sin elementos visibles · Personaliza tu altar" : "\(visitasVisibles) de \(elementosVisibles.count) elementos · Explora a tu ritmo")
+                            Text(elementosVisibles.isEmpty ? "Sin elementos visibles · Personaliza tu altar" : "\(visitasVisibles) de \(elementosVisibles.count) elementos · Explora por tu cuenta")
                                 .font(.caption.weight(.medium))
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(AppTheme.accent)
@@ -221,7 +217,7 @@ struct OfrendaView: View {
                 .padding(.horizontal, 24)
 
             GeometryReader { geometry in
-                let paused = elementoSeleccionado != nil || editorMarcos != nil || mostrarRecorrido || mostrarFechas || capturaCompartida != nil || !isActive
+                let paused = elementoSeleccionado != nil || editorMarcos != nil || mostrarRecorrido || mostrarFechas || !isActive
                 let projections = paused || !mostrarReferencias || solicitudCaptura != nil ? [:] : viewport.positions
                 let photoControls = MarcoPhotoControls.placements(paused || !mostrarReferencias || solicitudCaptura != nil ? [:] : viewport.frameProjections, in: geometry.size, nombres: etiquetasMarcos)
                 let pins = OfrendaPinLayout.place(
@@ -240,36 +236,35 @@ struct OfrendaView: View {
                     reservedRects: MarcoPhotoControls.reservedRects(photoControls)
                 )
                 ZStack {
-                    if isActive || elementoSeleccionado != nil {
-                        OfrendaInteractive3DView(
-                            elementos: elementos,
-                            resetToken: 0,
-                            viewport: $viewport,
-                            focusRequest: focusRequest,
-                            reduceMotion: reduceMotion,
-                            onFocusCompleted: { requestID in
-                                guard let request = focusRequest, request.id == requestID,
-                                      let elemento = elementos.first(where: { $0.id == request.elementID }),
-                                      seleccionElementos.muestra(elemento: elemento.nombre) else { return }
-                                elementosVisitados.insert(elemento.nombre)
-                                elementoSeleccionado = elemento
-                            },
-                            onLoad: { loadState = $0 },
-                            fotosMarcos: fotosMarcos.fotos,
-                            onSeleccionarMarco: { marco in
-                                guard mostrarReferencias, solicitudCaptura == nil, loadState == .ready, focusRequest == nil else { return }
-                                editorMarcos = EditorMarcos(marco: marco)
-                            },
-                            onErrorFoto: { mensaje in
-                                if editorMarcos != nil { fotosMarcos.mensajeError = mensaje }
-                                else { errorFoto = mensaje }
-                            },
-                            configuracionMarcos: fotosMarcos.configuracion,
-                            seleccionElementos: seleccionElementos,
-                            isObscured: elementoSeleccionado != nil || editorMarcos != nil || mostrarRecorrido || mostrarFechas || capturaCompartida != nil || !isActive,
-                            renderSession: renderSession
-                        )
-                    }
+                    OfrendaInteractive3DView(
+                        elementos: elementos,
+                        resetToken: 0,
+                        viewport: $viewport,
+                        focusRequest: focusRequest,
+                        reduceMotion: reduceMotion,
+                        onFocusCompleted: { requestID in
+                            guard let request = focusRequest, request.id == requestID,
+                                  let elemento = elementos.first(where: { $0.id == request.elementID }),
+                                  seleccionElementos.muestra(elemento: elemento.nombre) else { return }
+                            elementosVisitados.insert(elemento.nombre)
+                            elementoSeleccionado = elemento
+                        },
+                        onLoad: { loadState = $0 },
+                        fotosMarcos: fotosMarcos.fotos,
+                        onSeleccionarMarco: { marco in
+                            guard mostrarReferencias, solicitudCaptura == nil, loadState == .ready, focusRequest == nil else { return }
+                            editorMarcos = EditorMarcos(marco: marco)
+                        },
+                        onErrorFoto: { mensaje in
+                            if editorMarcos != nil { fotosMarcos.mensajeError = mensaje }
+                            else { errorFoto = mensaje }
+                        },
+                        configuracionMarcos: fotosMarcos.configuracion,
+                        seleccionElementos: seleccionElementos,
+                        isActive: isActive,
+                        isObscured: elementoSeleccionado != nil || editorMarcos != nil || mostrarRecorrido || mostrarFechas,
+                        renderSession: renderSession
+                    )
                     GlassEffectContainer(spacing: 4) {
                         ZStack {
                             ForEach(elementosVisibles) { elemento in
@@ -368,6 +363,5 @@ struct OfrendaView: View {
         }
         .disabled(solicitudCaptura != nil)
         .foregroundStyle(.white)
-        .background(AppTheme.background.ignoresSafeArea())
     }
 }

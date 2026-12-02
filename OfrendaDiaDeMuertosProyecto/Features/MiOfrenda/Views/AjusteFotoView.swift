@@ -107,7 +107,7 @@ struct AjusteFotoView: View {
                 .padding(.bottom, 24)
             }
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
         .guiaContextual(.ajusteFoto)
         .onChange(of: escala) { _, _ in limitarDesplazamiento() }
     }

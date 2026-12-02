@@ -31,9 +31,16 @@ extension EnvironmentValues {
 }
 
 extension View {
+    @ViewBuilder
     func objetivoGuiaContextual(_ id: String, activo: Bool = true) -> some View {
-        transformAnchorPreference(key: ObjetivosGuiaContextual.self, value: .bounds) { objetivos, ancla in if activo { objetivos[id] = ancla } }
+        if activo {
+            transformAnchorPreference(key: ObjetivosGuiaContextual.self, value: .bounds) { objetivos, ancla in
+                objetivos[id] = ancla
+            }
             .id(id)
+        } else {
+            self
+        }
     }
     func guiaContextual(_ ambito: GuiaContextualAmbito) -> some View { modifier(GuiaContextualModifier(ambito: ambito)) }
 }

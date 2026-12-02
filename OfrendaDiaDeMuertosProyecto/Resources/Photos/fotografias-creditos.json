@@ -1,19 +1,5 @@
 [
   {
-    "id": "universum",
-    "archivo": "tradicion-universum.jpg",
-    "pie": "Megaofrenda UNAM · archivo 2024",
-    "descripcion": "Una ofrenda universitaria con flores, retratos y cartonería en Universum.",
-    "credito": "Diana Maldonado y Luis Bolaños · Gaceta UNAM",
-    "fuente": "https://www.gaceta.unam.mx/Gaceta/megaofrenda-2024/",
-    "original": "https://www.gaceta.unam.mx/wp-content/uploads/2024/11/241104-Gal-Ilustrada-megaofrenda-06.jpg",
-    "licencia": "Derechos de sus autores; fuente enlazada",
-    "urlLicencia": null,
-    "adaptacion": "Redimensionada y comprimida; el encuadre puede recortarse en las tarjetas",
-    "consultada": "2026-10-23",
-    "bytes": 186131
-  },
-  {
     "id": "huaquechula",
     "archivo": "tradicion-huaquechula.jpg",
     "pie": "Altar de Huaquechula · archivo 2010",
@@ -26,20 +12,6 @@
     "adaptacion": "Redimensionada y comprimida; el encuadre puede recortarse en las tarjetas",
     "consultada": "2026-10-23",
     "bytes": 234759
-  },
-  {
-    "id": "atlixco",
-    "archivo": "tradicion-atlixco.jpg",
-    "pie": "Valle de Catrinas · Plaza de Armas, Atlixco",
-    "descripcion": "Catrina monumental rodeada de cempasúchil frente al palacio municipal de Atlixco.",
-    "credito": "Ayuntamiento de Atlixco",
-    "fuente": "https://vallecatrinas.atlixco.gob.mx/Pages/Micrositios/Tramites_Servicios?buscar=all&tema=14",
-    "original": "https://vallecatrinas.atlixco.gob.mx/images/07.jpg",
-    "licencia": "Derechos de sus autores; fuente enlazada",
-    "urlLicencia": null,
-    "adaptacion": "Redimensionada y comprimida; el encuadre puede recortarse en las tarjetas",
-    "consultada": "2026-10-23",
-    "bytes": 186068
   },
   {
     "id": "xochimilco",

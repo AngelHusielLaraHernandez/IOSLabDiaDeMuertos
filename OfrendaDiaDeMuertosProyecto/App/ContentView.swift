@@ -8,8 +8,10 @@
 import SwiftUI
 import UIKit
 import Combine
+import GoogleSignIn
 
 struct ContentView: View {
+    @State private var enlaceSocial: EnlaceOfrendaSocial?
     @State private var mostrandoEntrada = true
     @State private var recorridoTerminado = false
     @State private var precargaFinalizada = false
@@ -24,11 +26,17 @@ struct ContentView: View {
                     entrarSiEstaLista()
                 }
             } else {
-                AppTabsView()
+                AppTabsView(enlaceSocial: $enlaceSocial)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
+        .onOpenURL { url in
+            if GIDSignIn.sharedInstance.handle(url) { return }
+            guard let enlace = SocialFirebase().publicacion(en: url) else { return }
+            enlaceSocial = enlace
+            mostrandoEntrada = false
+        }
         .task(id: revisionPrecarga) {
             guard scenePhase == .active, mostrandoEntrada, !precargaFinalizada else { return }
             do {
@@ -69,5 +77,5 @@ struct ContentView: View {
 }
 
 #Preview("Ofrenda · Modelo 3D") {
-    AppTabsView()
+    AppTabsView(enlaceSocial: .constant(nil))
 }

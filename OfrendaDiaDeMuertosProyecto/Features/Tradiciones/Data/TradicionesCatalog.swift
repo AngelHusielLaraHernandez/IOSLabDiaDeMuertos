@@ -11,11 +11,8 @@ enum TradicionesCatalog {
     private static func fuente(_ titulo: String, _ url: String) -> FuenteCultural {
         FuenteCultural(titulo: titulo, url: URL(string: url)!)
     }
-    static let revision = "28 de octubre de 2026"
     static let mixquicFuente = fuente("CDMX · Ofrendas de Día de Muertos", "https://mexicocity.cdmx.gob.mx/day-of-the-dead-ofrendas/")
     static let huaquechulaFuente = fuente("Secretaría de Cultura · Altares de Huaquechula", "https://sic.cultura.gob.mx/ficha.php?table=festividad&table_id=1395")
-    static let atlixcoFuente = fuente("Ayuntamiento de Atlixco · Valle de Catrinas 2026", "https://www.atlixco.gob.mx/Pages/Noticias/Noticia?idnoti=4509")
-    static let unamFuente = fuente("UNAM · Megaofrenda 2026", "https://sitios.fi-a.unam.mx/evento.php?id=65&y=2026")
 
 
     static let xochimilco = LugarCultural(
@@ -60,18 +57,6 @@ enum TradicionesCatalog {
         descripcion: "Sus altares monumentales blancos reúnen retratos, alimentos y objetos que evocan a la persona recordada. La composición expresa los vínculos entre la familia, la memoria y sus creencias.",
         avisoVisita: "El mapa señala el centro del municipio. Los altares se distribuyen en distintos espacios; las viviendas requieren autorización de sus familias.",
         fuentes: [huaquechulaFuente, ReferenciasOfrenda.huaquechula])
-    static let universum = LugarCultural(
-        id: "universum", nombre: "Explanada de Universum", region: "Ciudad Universitaria, CDMX", referencia: "Universum, UNAM",
-        latitud: 19.311407, longitud: -99.180638,
-        descripcion: "La explanada del museo es la sede anunciada por la UNAM para su Megaofrenda de 2026. La comunidad universitaria participa en una celebración colectiva de la memoria.",
-        avisoVisita: "Punto de referencia del museo. Confirma entradas, accesibilidad y programa con la UNAM; la sede de la Megaofrenda puede cambiar en otras ediciones.",
-        fuentes: [unamFuente])
-    static let atlixco = LugarCultural(
-        id: "atlixco", nombre: "Atlixco", region: "Puebla", referencia: "Centro de Atlixco",
-        latitud: 18.909451, longitud: -98.434028,
-        descripcion: "Valle de Catrinas reúne esculturas monumentales de cartonería en distintos espacios. La celebración permite recorrer la localidad y conocer el trabajo artístico de la región.",
-        avisoVisita: "El mapa señala el centro de Atlixco. Las esculturas están distribuidas en varios puntos; consulta el recorrido oficial de cada edición.",
-        fuentes: [atlixcoFuente])
 
     static func vinculo(para elemento: String) -> VinculoCultural? {
         switch elemento {
@@ -97,7 +82,7 @@ enum TradicionesCatalog {
                          fuentesOrigen: [ReferenciasOfrenda.agua, ReferenciasOfrenda.mixquic])
         case "Calaveritas", "Calaveritas de azúcar":
             return .init(lugar: toluca, contexto: "Toluca conserva un oficio confitero asociado con las calaveritas de dulce.", tipo: .oficio,
-                         origen: "El alfeñique llegó a México dentro de intercambios culturales. Toluca tiene una tradición histórica de elaboración; eso no acredita que allí se inventaran todas las calaveritas de azúcar. Las literarias son una expresión distinta.",
+                         origen: "El alfeñique llegó a México dentro de intercambios culturales. Toluca tiene una tradición histórica de elaboración; eso no acredita que allí se inventaran todas las calaveritas de azúcar.",
                          fuentesOrigen: [ReferenciasOfrenda.azucar, ReferenciasOfrenda.alfenique])
         case "Pan", "Pan de muerto":
             return .init(lugar: mixquic, contexto: "Mixquic conserva panes locales, entre ellos las despeinadas.", tipo: .practica,
@@ -131,11 +116,5 @@ enum TradicionesCatalog {
         }
     }
 
-    static let lugares = [xochimilco, huixcolotla, toluca, janitzio, mixquic, tequila, huaquechula, universum, atlixco]
-
-    static let celebraciones: [CelebracionCultural] = [
-        .init(id: "megaofrenda-unam", nombre: "Megaofrenda UNAM", simbolo: "building.columns", resumen: "La comunidad universitaria convierte la memoria en una creación colectiva.", historia: "Cada edición reúne ofrendas y actividades de la comunidad universitaria. Sus temas y sedes cambian: conocer una edición no garantiza que la siguiente ocurra en el mismo lugar.", datoDestacado: "La celebración universitaria comenzó en 1997. A lo largo de su historia ha ocupado diferentes espacios de la UNAM.", lugar: universum, referenciaTemporal: "Edición 2026 · Explanada de Universum", avisoEdicion: "La agenda de la Facultad de Ingeniería anuncia el 31 de octubre de 2026 a las 11:00 h. Consulta el programa oficial para conocer todos los días, horarios y accesos.", fuente: unamFuente, verificadoEl: revision, historiasRequeridas: 3),
-        .init(id: "altares-huaquechula", nombre: "Altares de Huaquechula", simbolo: "photo.on.rectangle.angled", resumen: "Altares blancos que hacen espacio a la historia de una familia.", historia: "El blanco y la disposición por niveles distinguen estas ofrendas. Fotografías, alimentos y objetos personales acompañan a quienes son recordados; su significado se vincula con las creencias de cada familia.", datoDestacado: "Una misma tradición se expresa en diferentes altares familiares. La visita es también un encuentro con la memoria de quienes abren su casa.", lugar: huaquechula, referenciaTemporal: "Tradición anual · Puebla", avisoEdicion: "Las ubicaciones y los accesos dependen de cada temporada. Esta ficha presenta la tradición; no confirma viviendas abiertas ni horarios para 2026.", fuente: huaquechulaFuente, verificadoEl: revision, historiasRequeridas: 6),
-        .init(id: "valle-catrinas", nombre: "Valle de Catrinas", simbolo: "figure.stand", resumen: "La cartonería crece y sale al encuentro de la ciudad.", historia: "Las figuras monumentales forman un recorrido de arte popular por diversos espacios. Es una celebración de esculturas y tradiciones; no todas sus piezas son altares.", datoDestacado: "El anuncio municipal de 2026 contempla 27 piezas: 19 en Atlixco y ocho representando al municipio en otros sitios.", lugar: atlixco, referenciaTemporal: "Edición 2026 · Recorrido por Atlixco", avisoEdicion: "El punto del mapa es una referencia del centro, no la ubicación de todas las figuras. Consulta el recorrido y las fechas del programa municipal.", fuente: atlixcoFuente, verificadoEl: revision, historiasRequeridas: 13)
-    ]
+    static let lugares = [xochimilco, huixcolotla, toluca, janitzio, mixquic, tequila, huaquechula]
 }

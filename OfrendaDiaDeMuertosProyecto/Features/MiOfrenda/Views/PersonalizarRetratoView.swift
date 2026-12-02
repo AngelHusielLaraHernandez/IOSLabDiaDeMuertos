@@ -69,6 +69,6 @@ struct PersonalizarRetratoView: View {
         }
         .guiaContextual(.crearOfrenda)
         .scrollDismissesKeyboard(.interactively)
-        .background(AppTheme.background.ignoresSafeArea())
+        .fondoAplicacion()
     }
 }

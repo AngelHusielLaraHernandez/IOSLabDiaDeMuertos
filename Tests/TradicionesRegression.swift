@@ -21,17 +21,10 @@ struct TradicionesRegression {
         let progreso = ProgresoRecorridoStore(defaults: defaults)
         comprobar(progreso.cantidad == 0, "Un recorrido nuevo debe empezar vacío")
         comprobar(progreso.total == OfrendaCatalog.elementosDelAltar.count, "El recorrido debe incluir los 13 grupos físicos del altar")
-        comprobar(TradicionesCatalog.celebraciones.allSatisfy { !progreso.desbloqueada($0) }, "No se desbloquean celebraciones sin explorar")
-        comprobar(OfrendaCatalog.elementos.count == 14, "Historias conserva el tema literario separado")
-        comprobar(OfrendaCatalog.elementosDelAltar.count == 13, "El tema literario no agrega un objeto inexistente al altar")
-        let literaria = OfrendaCatalog.elementos.first { $0.nombre == "Calaveritas literarias" }
-        comprobar(literaria?.esElementoDelAltar == false && literaria?.icono == .calaveritaLiteraria, "La lectura literaria conserva su identidad sin visor 3D")
-<<<<<<< HEAD
-=======
+        comprobar(OfrendaCatalog.elementosDelAltar.count == 13, "La exploración reúne los 13 elementos del altar")
         comprobar(OfrendaCatalog.elementos.first { $0.nombre == "Calaveritas" }?.nombreVisible == "Calaveritas de azúcar", "La figura dulce se distingue por su título sin cambiar su ID")
->>>>>>> main
         progreso.visitar(nombre: "Calaveritas literarias")
-        comprobar(progreso.cantidad == 0, "La lectura adicional no adelanta los desbloqueos del altar")
+        comprobar(progreso.cantidad == 0, "Un tema retirado no suma progreso")
         comprobar(TradicionesCatalog.vinculo(para: "Calaveritas literarias") == nil, "Toluca no se presenta como origen de las calaveritas literarias")
         progreso.visitar(nombre: "No existe")
         comprobar(progreso.cantidad == 0, "Un ID inválido no suma progreso")
@@ -40,9 +33,6 @@ struct TradicionesRegression {
         for (indice, elemento) in OfrendaCatalog.elementosDelAltar.enumerated() {
             progreso.visitar(nombre: elemento.nombre)
             comprobar(progreso.cantidad == indice + 1, "Cada elemento real suma una sola visita")
-            for celebracion in TradicionesCatalog.celebraciones {
-                comprobar(progreso.desbloqueada(celebracion) == (progreso.cantidad >= celebracion.historiasRequeridas), "Un desbloqueo debe respetar su umbral")
-            }
             comprobar(TradicionesCatalog.vinculo(para: elemento.nombre) != nil, "Todo elemento debe tener un vínculo cultural")
         }
         comprobar(progreso.completo, "La insignia corresponde a los 13 elementos")
@@ -60,8 +50,6 @@ struct TradicionesRegression {
             comprobar(lugar.fuentes.allSatisfy { $0.url.scheme == "https" }, "Las fuentes deben usar enlaces HTTPS")
             comprobar(!lugar.referencia.isEmpty && !lugar.avisoVisita.isEmpty, "La ruta debe explicar qué punto muestra")
         }
-        comprobar(TradicionesCatalog.celebraciones.map(\.historiasRequeridas) == [3, 6, 13], "Los umbrales deben coincidir con la propuesta")
-        comprobar(TradicionesCatalog.celebraciones.allSatisfy { !$0.avisoEdicion.isEmpty && !$0.verificadoEl.isEmpty }, "Cada celebración necesita contexto de edición y fecha de revisión")
         comprobar(TransporteCultural.automovil.modoMapas == MKLaunchOptionsDirectionsModeDriving, "Automóvil debe solicitar conducción")
         comprobar(TransporteCultural.transportePublico.modoMapas == MKLaunchOptionsDirectionsModeTransit, "Transporte público debe solicitar tránsito")
         comprobar(TransporteCultural.caminando.modoMapas == MKLaunchOptionsDirectionsModeWalking, "Caminando debe solicitar ruta peatonal")
@@ -111,10 +99,8 @@ struct TradicionesRegression {
             comprobar(hitos.allSatisfy { !$0.fuentes.isEmpty && $0.fuentes.allSatisfy { $0.url?.scheme == "https" } },
                       "Las cronologías no regresan a referencias genéricas sin publicación")
         }
-        for hitos in [OfrendaCatalog.historiaCalaveritas, OfrendaCatalog.historiaCalaveritasLiterarias] {
-            comprobar(hitos.allSatisfy { !$0.fuentes.isEmpty && $0.fuentes.allSatisfy { $0.url != nil } },
-                      "Dulce y literatura conservan historias y fuentes separadas")
-        }
+        comprobar(OfrendaCatalog.historiaCalaveritas.allSatisfy { !$0.fuentes.isEmpty && $0.fuentes.allSatisfy { $0.url != nil } },
+                  "La ficha de azúcar conserva su cronología documentada")
         print("TRADICIONES_OK: \(comprobaciones) comprobaciones")
     }
 }

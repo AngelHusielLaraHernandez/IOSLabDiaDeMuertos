@@ -48,20 +48,6 @@ struct CalaveritasView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-<<<<<<< HEAD
-            ElementSheetHeader(icono: .calaveritas, subtitulo: "Dulce tradición", titulo: "Calaveritas de Azúcar")
-            SheetSectionPicker(secciones: ["Significado", "Elaboración", "Historia", "Indagar"], seleccion: $seccionActiva)
-            
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if seccionActiva == 0 {
-                        // SIGNIFICADO Y SIMBOLISMO
-                        Text("Dulzura con nombre propio")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
-
-                        Text("Elaboradas tradicionalmente con azúcar, amaranto o chocolate, las calaveritas decoradas con alfeñique de colores nos invitan a mirar la muerte con cercanía, ironía y dulzura.")
-=======
             ElementSheetHeader(icono: .calaveritas, subtitulo: "Dulce tradición", titulo: "Calaveritas de azúcar")
             SheetSectionPicker(secciones: ["Significado", "Historia", "Mapa", "Conocer más"], seleccion: $seccionActiva)
                 .objetivoGuiaContextual("ficha.secciones")
@@ -77,7 +63,6 @@ struct CalaveritasView: View {
                             .foregroundColor(.white)
 
                         Text(Contenido.significado[1])
->>>>>>> main
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
                             .lineSpacing(4)
@@ -87,20 +72,6 @@ struct CalaveritasView: View {
                             .foregroundColor(.white)
                             .padding(.top, 4)
 
-<<<<<<< HEAD
-                        Text("Suelen llevar escrito un nombre en la frente en papel metalizado. Se colocan en el altar para honrar a los difuntos o se regalan a personas queridas en vida como un recordatorio de nuestra propia mortalidad.")
-                            .font(.body)
-                            .foregroundColor(.white.opacity(0.88))
-                            .lineSpacing(4)
-                            
-                    } else if seccionActiva == 1 {
-                        // ELABORACIÓN Y TIPOS
-                        Text("Arte del Alfeñique")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
-
-                        Text("El alfeñique es una técnica de origen árabe introducida por los españoles, moldeada con clara de huevo, limón y azúcar canela. En lugares como Toluca o Puebla, esta artesanía se ha transmitido por generaciones.")
-=======
                         Text(Contenido.significado[3])
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
@@ -113,23 +84,15 @@ struct CalaveritasView: View {
                             .foregroundColor(.white)
 
                         Text(Contenido.elaboracion[1])
->>>>>>> main
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
                             .lineSpacing(4)
 
-<<<<<<< HEAD
-                        Text("Variedades populares")
-=======
                         Text(Contenido.elaboracion[2])
->>>>>>> main
                             .font(.headline.weight(.bold))
                             .foregroundColor(.white)
                             .padding(.top, 4)
 
-<<<<<<< HEAD
-                        Text("• **Chocolate:** Muy populares entre niños y jóvenes.\n• **Amaranto:** Endulzadas con miel de agave o piloncillo, de origen prehispánico.\n• **Gomita y Gelatina:** Variantes modernas integradas al altar actual.")
-=======
                         Text(Contenido.elaboracion[3])
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
@@ -142,26 +105,12 @@ struct CalaveritasView: View {
                             .foregroundColor(.white)
 
                         Text(Contenido.historia[1])
->>>>>>> main
                             .font(.body)
                             .foregroundColor(.white.opacity(0.88))
                             .lineSpacing(4)
 
                     } else if seccionActiva == 2 {
-<<<<<<< HEAD
-                        // HISTORIA
-                        Text("Raíces e Historia")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
-
-                        Text("Su antecedente prehispánico es el *Tzompantli*, un altar de cráneos reales dedicado a los dioses. Durante la época colonial, las autoridades prohibieron el uso de huesos y la tradición se transformó en figuras modeladas de azúcar.")
-                            .font(.body)
-                            .foregroundColor(.white.opacity(0.88))
-                            .lineSpacing(4)
-
-=======
                         MapaElementoView(nombreElemento: "Calaveritas")
->>>>>>> main
                     } else {
                         Text("Su camino hasta el altar")
                             .font(.title3.weight(.bold))
@@ -181,11 +130,7 @@ struct CalaveritasView: View {
                 .padding(.bottom, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-<<<<<<< HEAD
-            
-=======
 
->>>>>>> main
             Button { dismiss() } label: {
                 Text(textoBotonCerrar)
                     .fixedSize(horizontal: false, vertical: true)
@@ -197,11 +142,7 @@ struct CalaveritasView: View {
         }
         .padding(24)
         .sheet(isPresented: $mostrarFuentes) {
-<<<<<<< HEAD
-            VistaFuentesElemento(nombreElemento: "Calaveritas de Azúcar", hitos: hitos)
-=======
             VistaFuentesElemento(nombreElemento: "Calaveritas de azúcar", hitos: hitos)
->>>>>>> main
                 .ofrendaSheet()
         }
     }

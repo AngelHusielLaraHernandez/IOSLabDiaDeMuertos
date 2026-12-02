@@ -63,7 +63,7 @@ struct CreditosView: View {
                 .padding(24).frame(maxWidth: .infinity, alignment: .center)
             }
             .foregroundStyle(.white)
-            .background(AppTheme.background.ignoresSafeArea())
+            .fondoAplicacion()
             
             if Easteregg {
                 ZStack{

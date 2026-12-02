@@ -20,8 +20,7 @@ import UIKit
         var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(perfil)) as! [String: Any]
         json.removeValue(forKey: "retratos")
         let legado = try JSONDecoder().decode(PersonalizacionOfrenda.self, from: JSONSerialization.data(withJSONObject: json))
-        verificar(legado.estaCompleta && legado.retratos == nil, "El perfil antiguo se conserva y sigue generando")
-        verificar(legado.paraCalaverita(marco: nil).nombre == "Ana", "El perfil antiguo solo muestra el primer nombre")
+        verificar(legado.estaCompleta && legado.retratos == nil, "El perfil antiguo se conserva al volver a abrirlo")
         var cfg = legado.configuracionInicial(desde: cfgAntigua)
         verificar(cfg.persona(en: .izquierdo).nombre == perfil.nombre, "La migración conserva el nombre y su marco")
         verificar(cfg.errorIdentidad != nil, "Dos marcos nuevos requieren los datos del segundo")
@@ -50,14 +49,8 @@ import UIKit
         verificar(IdentidadRetrato.permiteReemplazar(nombreAnterior: "José", nombreNuevo: "Luis", esPredeterminada: false), "Otro nombre permite reemplazar")
         verificar(IdentidadRetrato.permiteReemplazar(nombreAnterior: "José", nombreNuevo: "José", esPredeterminada: true), "La foto de ejemplo puede sustituirse inicialmente")
         perfil.aplicarRetratos(cfg)
-        let ana = perfil.paraCalaverita(marco: .izquierdo), luis = perfil.paraCalaverita(marco: .derecho)
-        verificar(ana.nombre == "Ana" && luis.nombre == "Luis", "Cada persona tiene destinatario independiente")
-        verificar(ana.musicaFavorita == "Boleros" && luis.musicaFavorita == "Huapangos", "Cada poema usa su música")
-        verificar(ana.comidaFavorita == luis.comidaFavorita && ana.aficiones == luis.aficiones, "Los gustos permanecen compartidos")
-        for _ in 0..<20 {
-            let poema = CalaveritaGenerator.generar(para: luis)
-            verificar(poema.contains("**Luis**") && !poema.contains("Alberto"), "El nombre corto aparece resaltado en los versos")
-        }
+        verificar(perfil.retratos?.persona(en: .izquierdo).primerNombre == "Ana", "El marco izquierdo conserva su identidad")
+        verificar(perfil.retratos?.persona(en: .derecho).primerNombre == "Luis", "El marco derecho conserva su identidad")
         let carpeta = FileManager.default.temporaryDirectory.appendingPathComponent("retratos-test-\(UUID())")
         try FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: carpeta) }

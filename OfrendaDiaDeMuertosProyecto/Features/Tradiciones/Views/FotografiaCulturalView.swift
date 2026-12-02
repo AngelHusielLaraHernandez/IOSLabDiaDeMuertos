@@ -76,7 +76,7 @@ struct FotografiaCulturalView: View {
                             }
                         }.padding(24)
                     }
-                    .background(AppTheme.background.ignoresSafeArea())
+                    .fondoAplicacion()
                     .navigationTitle("Fotografía").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Listo") { mostrarCredito = false } } }
                 }.ofrendaSheet(detents: [.medium, .large])

@@ -24,6 +24,5 @@ struct ElementoOfrenda: Identifiable {
 
     var zoomMaximoEtiqueta: Float = 2.5
  
-    var esElementoDelAltar = true
 }
 
