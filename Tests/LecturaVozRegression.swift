@@ -46,14 +46,6 @@ struct LecturaVozRegression {
         let fuentes = TextoLecturaOfrenda.fuentes(nombre: "Flores", hitos: [hito])
         comprobar(fuentes.contains("Archivo local") && fuentes.contains("Tradición familiar."), "Las fuentes conservan su referencia legible")
         comprobar(!fuentes.contains("https://"), "La narración no dicta direcciones web")
-        for elemento in ["Flores", "Retrato", "Velas", "Papel", "Agua y sal", "Calaveritas", "Pan", "Comida", "Caña de azúcar", "Frutas", "Incienso", "Cigarro", "Tequila"] {
-            let texto = TextoLecturaOfrenda.mapa(para: elemento)
-            comprobar(texto.contains("Tradición en México") && texto.contains("Referencia:"), "Cada elemento físico incluye su referencia geográfica narrable")
-            comprobar(!texto.contains("https://"), "Mapa no dicta direcciones web")
-        }
-        let copal = TradicionesCatalog.vinculo(para: "Incienso y copal")!
-        comprobar(TextoLecturaOfrenda.mapa(para: "Incienso y copal").contains(copal.origen),
-                  "Escuchar lee la misma explicación del origen que el mapa muestra")
         let lector = LectorVozOfrenda()
         comprobar(lector.estado == .inactivo, "No hay reproducción automática al crear la ficha")
         lector.escuchar(" ")

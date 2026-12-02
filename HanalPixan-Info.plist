@@ -12,6 +12,16 @@
 				<string>$(SOCIAL_GOOGLE_URL_SCHEME)</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Tenshi.OfrendaDiaDeMuertosProyecto.ofrendas</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>hanalpixan-beta</string>
+			</array>
+		</dict>
 	</array>
 	<key>UIAppFonts</key>
 	<array>

@@ -17,6 +17,7 @@ struct OfrendaView: View {
     var onGuardarIdentidad: ((ConfiguracionMarcos) -> Bool)? = nil
     private var personalizada: Bool { fotosMarcos.idOfrenda != OfrendasManager.ofrendaGeneralID }
     private var nombres: String {
+        if let tituloRecibido = perfil?.tituloRecibido { return tituloRecibido }
         let actuales = fotosMarcos.configuracion.nombresCortos
         return actuales.isEmpty ? (perfil?.nombresResumen ?? IdentidadRetrato.primerNombre(de: nombrePersona)) : actuales
     }
@@ -238,7 +239,6 @@ struct OfrendaView: View {
                 ZStack {
                     OfrendaInteractive3DView(
                         elementos: elementos,
-                        resetToken: 0,
                         viewport: $viewport,
                         focusRequest: focusRequest,
                         reduceMotion: reduceMotion,

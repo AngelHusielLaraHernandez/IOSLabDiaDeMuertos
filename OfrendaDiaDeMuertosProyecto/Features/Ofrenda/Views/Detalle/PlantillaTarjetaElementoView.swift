@@ -39,7 +39,6 @@ struct PlantillaTarjetaElementoView: View {
         switch seccionActiva {
         case 0: TextoLecturaOfrenda.unir([nombreElemento, tituloHistoria, parrafoHistoria1, parrafoHistoria2, preguntaReflexion])
         case 1: TextoLecturaOfrenda.unir([nombreElemento, tituloSignificado, parrafoSignificado1, subtituloSignificado2, parrafoSignificado2, notaSignificado])
-        case 2: TextoLecturaOfrenda.mapa(para: nombreElemento)
         default: TextoLecturaOfrenda.cronologia("Su camino hasta el altar", hitos: hitos)
         }
     }
@@ -47,7 +46,7 @@ struct PlantillaTarjetaElementoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             ElementSheetHeader(icono: icono, subtitulo: subtituloCabecera, titulo: nombreElemento)
-            SheetSectionPicker(secciones: ["Historia", "Significado", "Mapa", "Conocer más"], seleccion: $seccionActiva)
+            SheetSectionPicker(secciones: ["Historia", "Significado", "Conocer más"], seleccion: $seccionActiva)
                 .objetivoGuiaContextual("ficha.secciones")
             ControlLecturaView(texto: textoLectura, suspendida: mostrarFuentes)
                 .objetivoGuiaContextual("ficha.voz")
@@ -102,8 +101,6 @@ struct PlantillaTarjetaElementoView: View {
                             .font(.footnote)
                             .foregroundColor(colorTextoSecundario)
 
-                    } else if seccionActiva == 2 {
-                        MapaElementoView(nombreElemento: nombreElemento)
                     } else {
                 
                         Text("Su camino hasta el altar")

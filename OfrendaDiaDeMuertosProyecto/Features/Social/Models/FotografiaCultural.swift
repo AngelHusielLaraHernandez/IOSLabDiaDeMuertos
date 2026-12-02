@@ -26,5 +26,5 @@ enum FotografiasCulturales {
               let fotos = try? JSONDecoder().decode([FotografiaCultural].self, from: datos) else { return [] }
         return fotos
     }()
-    static func foto(para lugar: LugarCultural) -> FotografiaCultural? { todas.first { $0.id == lugar.id } }
+    static func foto(id: String) -> FotografiaCultural? { todas.first { $0.id == id } }
 }

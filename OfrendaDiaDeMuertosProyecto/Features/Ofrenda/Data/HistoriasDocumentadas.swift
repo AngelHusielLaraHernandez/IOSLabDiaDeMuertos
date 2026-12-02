@@ -30,7 +30,7 @@ enum HistoriasDocumentadas {
         ]
         case "Papel picado": return [
             hito("Antecedentes del papel ritual", "Distintos materiales y usos", "El papel empleado en ceremonias antiguas y el papel de China de los adornos actuales corresponden a materiales y contextos distintos. No son una pieza que permaneció sin cambios.", .yellow, fuentes: [ReferenciasOfrenda.papel]),
-            hito("Oficio artesanal", "Huixcolotla y el trabajo del calado", "La Secretaría de Cultura documenta el oficio de los artesanos de San Salvador Huixcolotla. Su especialización explica el vínculo del mapa con esta localidad.", .orange, fuentes: [ReferenciasOfrenda.huixcolotla]),
+            hito("Oficio artesanal", "Huixcolotla y el trabajo del calado", "La Secretaría de Cultura documenta el oficio de los artesanos de San Salvador Huixcolotla. Su especialización ha convertido a esta localidad en un referente del papel picado.", .orange, fuentes: [ReferenciasOfrenda.huixcolotla]),
             hito("Interpretación actual", "El aire que mueve el altar", "El cuadernillo del INAH explica la asociación del papel con el aire y la adaptación de sus colores a través del tiempo.", .purple, fuentes: [ReferenciasOfrenda.papel]),
         ]
         case "Agua y sal": return [

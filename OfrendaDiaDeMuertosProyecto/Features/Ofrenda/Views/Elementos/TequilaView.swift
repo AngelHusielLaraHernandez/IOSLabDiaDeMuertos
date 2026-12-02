@@ -21,7 +21,7 @@ struct TequilaView: View {
             tituloSignificado: "¿Por qué está aquí?",
             parrafoSignificado1: "Puede expresar atención y hospitalidad hacia una persona adulta. Su valor es personal y no implica que deba aparecer en todas las ofrendas.",
             subtituloSignificado2: "Una bebida con historia propia",
-            parrafoSignificado2: "El mapa lleva a Tequila para explicar la historia regional de la bebida. La región incluye también Amatitán y El Arenal; esto no prueba que la costumbre de poner un vaso en el altar haya nacido en ese punto.",
+            parrafoSignificado2: "La historia de la producción de tequila en Jalisco está ligada a localidades como Tequila, Amatitán y El Arenal. Su presencia en la ofrenda depende de las costumbres y recuerdos de cada familia.",
             notaSignificado: "Su inclusión es opcional. La antigüedad del agave no debe confundirse con la del tequila destilado.",
             hitos: HistoriasDocumentadas.hitos(para: "Vaso de tequila"),
             textoBotonCerrar: textoBotonCerrar

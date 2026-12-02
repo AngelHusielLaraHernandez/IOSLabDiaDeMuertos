@@ -25,6 +25,7 @@ class OfrendasManager: ObservableObject {
     var idModeloPrincipal: UUID { ofrendaPrincipal?.id ?? Self.ofrendaGeneralID }
 
 
+    private var copiasEnCurso: Set<UUID> = []
     private let urlGuardado: URL
     private let urlSeleccion: URL
 
@@ -59,6 +60,13 @@ class OfrendasManager: ObservableObject {
         }
     }
     
+    func iniciarCopiaRecibida(_ id: UUID) -> Bool {
+        guard !ofrendasGuardadas.contains(where: { $0.id == id }) else { return false }
+        return copiasEnCurso.insert(id).inserted
+    }
+
+    func finalizarCopiaRecibida(_ id: UUID) { copiasEnCurso.remove(id) }
+
     @discardableResult
     func agregarOfrenda(_ nuevaOfrenda: PersonalizacionOfrenda) -> Bool {
         guardarOfrendas(ofrendasGuardadas + [nuevaOfrenda])

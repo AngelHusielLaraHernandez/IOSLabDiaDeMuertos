@@ -41,7 +41,6 @@ struct CalaveritasView: View {
         switch seccionActiva {
         case 0: TextoLecturaOfrenda.unir(Contenido.significado + Contenido.elaboracion)
         case 1: TextoLecturaOfrenda.unir(Contenido.historia)
-        case 2: TextoLecturaOfrenda.mapa(para: "Calaveritas")
         default: TextoLecturaOfrenda.cronologia("Su camino hasta el altar", hitos: hitos)
         }
     }
@@ -49,7 +48,7 @@ struct CalaveritasView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             ElementSheetHeader(icono: .calaveritas, subtitulo: "Dulce tradición", titulo: "Calaveritas de azúcar")
-            SheetSectionPicker(secciones: ["Significado", "Historia", "Mapa", "Conocer más"], seleccion: $seccionActiva)
+            SheetSectionPicker(secciones: ["Significado", "Historia", "Conocer más"], seleccion: $seccionActiva)
                 .objetivoGuiaContextual("ficha.secciones")
 
             ControlLecturaView(texto: textoLectura, suspendida: mostrarFuentes)
@@ -109,8 +108,6 @@ struct CalaveritasView: View {
                             .foregroundColor(.white.opacity(0.88))
                             .lineSpacing(4)
 
-                    } else if seccionActiva == 2 {
-                        MapaElementoView(nombreElemento: "Calaveritas")
                     } else {
                         Text("Su camino hasta el altar")
                             .font(.title3.weight(.bold))

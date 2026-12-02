@@ -22,12 +22,15 @@ Mientras la pestaña Social está activa, la beta consulta las publicaciones y l
 
 ## Enlaces
 
-El flujo de SwiftUI reconoce URLs HTTPS del origen opcional `SOCIAL_LINK_ORIGIN` en el plist, con ruta `/ofrendas/{UUID}`. Añade el origen solo después de configurar un dominio de beta, habilitar Associated Domains en la firma de iOS con `applinks:DOMINIO` y servir `/.well-known/apple-app-site-association` con el identificador de equipo y bundle. El sitio de respaldo debe explicar que el 3D requiere la app de la beta. Sin este dominio configurado, el botón social comparte el texto.
+SwiftUI reconoce enlaces HTTPS del origen `SOCIAL_LINK_ORIGIN` en el plist. Las rutas son `/ofrendas/{UUID}` para la galería y `/ofrendas/enlace/{UUID}` para las ofrendas compartidas solo por enlace.
+
+Debug y Release se pueden firmar con un Personal Team. Esa firma permite instalar y probar la app en un dispositivo. Cuando iOS abra el enlace HTTPS en el navegador, pulsa **Abrir en Hanal Pixan**. La página usa `hanalpixan-beta://abrir` para pasar la ruta de la ofrenda a la app instalada. Para probar la apertura automática en la app, usa un equipo y perfil compatibles con Associated Domains. En esa compilación, configura `Code Signing Entitlements` con `HanalPixan.entitlements` en Xcode, o pasa `CODE_SIGN_ENTITLEMENTS=HanalPixan.entitlements` a `xcodebuild`. Verifica que el identificador del equipo y el bundle coincidan con `/.well-known/apple-app-site-association` en Hosting.
 
 ## Compartir y moderar
 
 - Toca **Compartir** en el altar para elegir **Solo con enlace** o **Visible en Social**. El menú de iOS recibe la captura y el enlace HTTPS como elementos separados. Las ofrendas que se comparten solo por enlace quedan fuera de la galería y se abren en 3D para las cuentas invitadas que lo reciban. Su autor puede volver a compartirlo o desactivarlo en **Social > Mis enlaces**.
 - Los retratos del enlace están desmarcados por defecto. Se guardan solo los elegidos, como JPEG reducidos con un máximo de 100 KB por marco. La captura que se envía desde iOS conserva lo que se veía en el altar. La portada de la galería es una captura del altar completo con los marcos ocultos. El visor recupera los retratos elegidos al abrir el detalle. No se publican los nombres ni los gustos cargados en los marcos.
+- En la ofrenda recibida, **Guardar en este dispositivo** crea una copia en **Mi ofrenda**, con los elementos y retratos autorizados. Desactivar un enlace impide nuevas aperturas desde la beta. Las copias locales y las fotos ya enviadas permanecen en los dispositivos que las recibieron.
 - El conteo de Me gusta agrega las reacciones de las cuentas invitadas. Solo se permite una reacción por cuenta y se conservan los likes de la primera versión al entrar.
 - Los reportes son privados. Un administrador puede asignar el campo `rol: "moderador"` en `miembros/{UID}` de la persona encargada. Esa cuenta verá **Revisar reportes** al iniciar sesión. Los miembros pueden borrar sus propios comentarios. Un moderador puede descartar el reporte o retirar el contenido.
 - Retirar una publicación deshabilita sus enlaces y la lectura de sus comentarios y reacciones por miembros. Firestore conserva las subcolecciones y marcas antiguas hasta una limpieza administrativa.

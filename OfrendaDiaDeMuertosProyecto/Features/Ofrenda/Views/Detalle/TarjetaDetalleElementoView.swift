@@ -16,7 +16,6 @@ struct TarjetaDetalleElementoView: View {
     @StateObject private var lector = LectorVozOfrenda()
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var exploracion = ExploracionGeografica()
 
     var body: some View {
         GeometryReader { geometry in
@@ -35,12 +34,10 @@ struct TarjetaDetalleElementoView: View {
             }
         }
         .fondoAplicacion()
-        .ilustracionesOfrenda(activa: exploracion.lugar == nil)
+        .ilustracionesOfrenda()
         .guiaContextual(elemento.nombre == "Calaveritas" ? .azucar : .ficha)
-        .environmentObject(exploracion)
         .environmentObject(lector)
         .onChange(of: scenePhase) { _, fase in if fase != .active { lector.detener() } }
-        .onChange(of: exploracion.lugar) { _, lugar in if lugar != nil { lector.detener() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { aviso in
             if let tipo = aviso.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                tipo == AVAudioSession.InterruptionType.began.rawValue { lector.detener() }
@@ -52,11 +49,10 @@ struct TarjetaDetalleElementoView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in lector.detener() }
         .task { await fotosMarcos.cargar() }
         .onDisappear { lector.detener() }
-        .fullScreenCover(item: $exploracion.lugar) { lugar in ExploradorLugarView(lugar: lugar) }
     }
 
     private func modelo(altura: CGFloat) -> some View {
-        Elemento3DView(elemento: elemento, fotosMarcos: fotosMarcos, renderSession: renderSession, isActive: exploracion.lugar == nil)
+        Elemento3DView(elemento: elemento, fotosMarcos: fotosMarcos, renderSession: renderSession)
             .frame(height: altura).padding(.horizontal, 24).padding(.top, 16)
             .objetivoGuiaContextual("ficha.modelo")
     }

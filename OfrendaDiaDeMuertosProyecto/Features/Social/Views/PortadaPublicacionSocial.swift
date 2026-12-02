@@ -30,9 +30,15 @@ struct PortadaPublicacionSocial: View {
     }
 }
 
+struct PortadaAltarSocial {
+    let imagen: UIImage
+    let jpeg: Data
+}
+
 struct VistaPreviaAltarSocial: View {
     let elementos: ConfiguracionElementosOfrenda
-    let alCapturar: (Data?) -> Void
+    let fotos: [MarcoOfrenda: FotoMarco]
+    let alCapturar: (PortadaAltarSocial) -> Void
     @State private var session = OfrendaRenderSession()
     @State private var estado = ModelLoadState.loading
     @State private var intento = 0
@@ -41,8 +47,15 @@ struct VistaPreviaAltarSocial: View {
 
     private var configuracion: ConfiguracionElementosOfrenda {
         var configuracion = elementos
-        configuracion.establecer(.retrato, visible: false)
+        configuracion.establecer(.retrato, visible: !fotos.isEmpty)
         return configuracion
+    }
+
+    private var marcos: ConfiguracionMarcos {
+        if fotos.count == 1, let marco = fotos.keys.first {
+            return ConfiguracionMarcos(cantidad: .uno, principal: marco)
+        }
+        return ConfiguracionMarcos()
     }
 
     var body: some View {
@@ -52,7 +65,7 @@ struct VistaPreviaAltarSocial: View {
                 Image(uiImage: imagen)
                     .resizable()
                     .scaledToFit()
-                    .accessibilityLabel("Vista previa del altar sin retratos personales")
+                    .accessibilityLabel("Vista previa del altar")
             } else if fallo {
                 Button("Reintentar vista previa", systemImage: "arrow.clockwise") {
                     fallo = false
@@ -61,7 +74,7 @@ struct VistaPreviaAltarSocial: View {
                 }
                 .ofrendaSecondaryAction()
             } else {
-                OfrendaModelView(renderSession: session, resetToken: 0, fotosMarcos: [:],
+                OfrendaModelView(renderSession: session, fotosMarcos: fotos, configuracionMarcos: marcos,
                                  seleccionElementos: configuracion, onLoad: {
                                      estado = $0
                                      if case .failed = $0 { fallo = true }
@@ -89,7 +102,7 @@ struct VistaPreviaAltarSocial: View {
                 guard let datos = reducida.jpegData(compressionQuality: 0.74), datos.count <= 100_000 else {
                     throw OfrendaRenderSession.ErrorCaptura.fallida
                 }
-                alCapturar(datos)
+                alCapturar(PortadaAltarSocial(imagen: foto, jpeg: datos))
                 imagen = reducida
             } catch is CancellationError { }
             catch { fallo = true }

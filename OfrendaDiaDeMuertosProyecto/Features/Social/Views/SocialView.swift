@@ -60,15 +60,8 @@ private struct PublicacionSocial: Identifiable, Hashable {
     let recuerdo: String
     var portada: Portada? = nil
 
-    enum Portada: Hashable {
+    enum Portada: String {
         case huaquechula, mixquic
-
-        var lugar: LugarCultural {
-            switch self {
-            case .huaquechula: TradicionesCatalog.huaquechula
-            case .mixquic: TradicionesCatalog.mixquic
-            }
-        }
     }
 
     static let ejemplos = [
@@ -121,7 +114,11 @@ struct SocialView: View {
     @State private var envioConfirmado: EnvioOfrenda?
     @State private var envioParaCompartir: EnvioOfrenda?
     @State private var elementosBorrador: ConfiguracionElementosOfrenda?
-    @State private var portadaBorrador: Data?
+    private struct SeleccionPortada: Hashable {
+        let ofrenda: UUID?
+        let retratos: Set<MarcoOfrenda>
+    }
+    @State private var portadaGenerada: (seleccion: SeleccionPortada, imagen: PortadaAltarSocial)?
     @State private var errorVistaPrevia: String?
     @State private var mostrarRevision = false
     @State private var reporte: ObjetivoReporte?
@@ -145,6 +142,7 @@ struct SocialView: View {
                     acceso
                 } else {
                     feed(publicaciones, esColeccion: false)
+                        .guiaContextual(.social)
                         .refreshable { await actualizar() }
                 }
             }
@@ -190,7 +188,7 @@ struct SocialView: View {
                             renderSession: renderSession,
                             isActive: isActive,
                             firebase: firebase,
-                            revocarEnlace: { retirar = publicacion }
+                            revocarEnlace: { try await retirarPublicacion(publicacion) }
                         )
                     }
                 }
@@ -233,15 +231,17 @@ struct SocialView: View {
                 .alert("Social", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                     Button("Aceptar", role: .cancel) { error = nil }
                 } message: { Text(error ?? "") }
-                .alert(retirar?.visibilidad == .porEnlace ? "¿Desactivar este enlace?" : "¿Retirar esta publicación?", isPresented: Binding(get: { retirar != nil },
+                .alert("¿Retirar esta publicación?", isPresented: Binding(get: { retirar != nil },
                        set: { if !$0 { retirar = nil } }), presenting: retirar) { publicacion in
-                    Button(publicacion.visibilidad == .porEnlace ? "Desactivar enlace" : "Retirar", role: .destructive) {
-                        Task { await retirarPublicacion(publicacion) }
+                    Button("Retirar", role: .destructive) {
+                        Task {
+                            do { try await retirarPublicacion(publicacion) }
+                            catch { self.error = error.localizedDescription }
+                        }
                     }
                     Button("Cancelar", role: .cancel) { retirar = nil }
-                } message: { publicacion in
-                    Text(publicacion.visibilidad == .porEnlace ? "Quienes recibieron el enlace ya no podrán abrir esta ofrenda." :
-                         "Dejará de aparecer en la galería y su enlace dejará de abrirla.")
+                } message: { _ in
+                    Text("Dejará de aparecer en la galería y su enlace dejará de abrirla.")
                 }
 
         }
@@ -251,12 +251,18 @@ struct SocialView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
                 if !esColeccion {
-                    EncabezadoSocial(titulo: "Galería", descripcion: "Ofrendas y recuerdos del equipo.")
+                    HStack(alignment: .top) {
+                        EncabezadoSocial(titulo: "Galería", descripcion: "Ofrendas y recuerdos del equipo.")
+                            .objetivoGuiaContextual("social.galeria")
+                        Spacer(minLength: 8)
+                        AyudaGuiaContextualButton()
+                    }
                     if firebase.uid != nil {
                         NavigationLink(value: DestinoSocial.misEnlaces) {
                             Label("Mis enlaces", systemImage: "link")
                         }
                         .ofrendaSecondaryAction()
+                        .objetivoGuiaContextual("social.enlaces")
                     }
                 }
                 if esPrevisualizacion && !esColeccion {
@@ -304,7 +310,7 @@ struct SocialView: View {
                 }
             }
             if let portada = publicacion.portada {
-                FotografiaCulturalView(lugar: portada.lugar, altura: 230, incluirCredito: false)
+                FotografiaCulturalView(idFoto: portada.rawValue, altura: 230)
                     .clipShape(.rect(cornerRadius: 12))
             } else if publicacion.propietario != nil {
                 PortadaPublicacionSocial(id: publicacion.id, firebase: firebase)
@@ -367,21 +373,26 @@ struct SocialView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Menu {
-                        Picker("Privacidad", selection: $visibilidad) {
-                            ForEach(VisibilidadOfrendaSocial.allCases) { opcion in
-                                Label(opcion.titulo, systemImage: opcion.icono).tag(opcion)
+                    HStack {
+                        Menu {
+                            Picker("Privacidad", selection: $visibilidad) {
+                                ForEach(VisibilidadOfrendaSocial.allCases) { opcion in
+                                    Label(opcion.titulo, systemImage: opcion.icono).tag(opcion)
+                                }
                             }
+                        } label: {
+                            Label(visibilidad.titulo, systemImage: visibilidad == .porEnlace ? "lock" : "person.2")
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
-                    } label: {
-                        Label(visibilidad.titulo, systemImage: visibilidad == .porEnlace ? "lock" : "person.2")
-                            .foregroundStyle(AppTheme.secondaryText)
+                        .ofrendaSecondaryAction()
+                        .accessibilityLabel("Privacidad")
+                        .accessibilityValue(visibilidad.titulo)
+                        .accessibilityHint(visibilidad.descripcion)
+                        .disabled(ocupada)
+                        .objetivoGuiaContextual("social.privacidad")
+                        Spacer(minLength: 8)
+                        AyudaGuiaContextualButton()
                     }
-                    .ofrendaSecondaryAction()
-                    .accessibilityLabel("Privacidad")
-                    .accessibilityValue(visibilidad.titulo)
-                    .accessibilityHint(visibilidad.descripcion)
-                    .disabled(ocupada)
                     CampoSocial(titulo: "Título de la ofrenda") {
                         TextField("Ej. Para mi abuela", text: $titulo, prompt: Text("Ej. Para mi abuela").foregroundStyle(AppTheme.secondaryText))
                     }
@@ -400,25 +411,14 @@ struct SocialView: View {
                         .padding(12)
                         .ofrendaSurface(cornerRadius: 14)
                     }
-                    if let elementosBorrador {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Vista previa de la ofrenda").font(.headline)
-                            VistaPreviaAltarSocial(elementos: elementosBorrador) { portadaBorrador = $0 }
-                                .id(idOfrenda)
-                            if solicitudCompartir != nil {
-                                Text("La foto que envíes conserva lo que se veía en el altar, incluidos los retratos visibles.")
-                                    .font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                            }
-                        }
-                    } else if let errorVistaPrevia {
-                        Text(errorVistaPrevia).foregroundStyle(AppTheme.accent)
-                    }
-                    if let fotosBorrador, fotosBorrador.cargando {
+                    if fotosBorrador == nil && errorVistaPrevia == nil {
                         ProgressView("Cargando retratos…")
                     }
                     if let fotosBorrador, !retratosDisponibles.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Retratos del modelo 3D").font(.headline)
+                            Text("Compartir retratos").font(.headline)
+                            Text("Activa los retratos que quieras mostrar en la foto y en la ofrenda 3D compartidas.")
+                                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
                             ForEach(retratosDisponibles) { marco in
                                 Toggle(isOn: Binding(get: { retratosSeleccionados.contains(marco) }, set: { activo in
                                     if activo { retratosSeleccionados.insert(marco) }
@@ -429,11 +429,34 @@ struct SocialView: View {
                                             Image(uiImage: foto.imagen).resizable().scaledToFill()
                                                 .frame(width: 34, height: 40).clipped().accessibilityHidden(true)
                                         }
-                                        Text(marco.titulo)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(marco.titulo)
+                                            if fotosBorrador.fotos[marco]?.esPredeterminada == true {
+                                                Text("Foto de ejemplo")
+                                                    .font(.caption)
+                                                    .foregroundStyle(AppTheme.secondaryText)
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
+                        .padding(14)
+                        .ofrendaSurface()
+                        .disabled(ocupada)
+                    }
+                    if let elementosBorrador, perfilBorradorCargado {
+                        let seleccion = seleccionPortada
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Vista previa de la ofrenda").font(.headline)
+                            VistaPreviaAltarSocial(elementos: elementosBorrador, fotos: fotosPortada) { portada in
+                                guard seleccion == seleccionPortada else { return }
+                                portadaGenerada = (seleccion, portada)
+                            }
+                            .id(seleccion)
+                        }
+                    } else if let errorVistaPrevia {
+                        Text(errorVistaPrevia).foregroundStyle(AppTheme.accent)
                     }
                     Button {
                         Task { await publicar() }
@@ -441,7 +464,7 @@ struct SocialView: View {
                         Text(tituloAccionBorrador).frame(maxWidth: .infinity)
                     }
                     .accionPrincipalSocial()
-                    .disabled(ocupada || portadaBorrador == nil || fotosBorrador?.cargando != false || titulo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                    .disabled(ocupada || portadaBorrador == nil || !perfilBorradorCargado || titulo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                               titulo.count > 100 || recuerdo.count > 800)
                     if let errorPublicacion { Text(errorPublicacion).font(.footnote).foregroundStyle(AppTheme.accent) }
                 }
@@ -450,6 +473,7 @@ struct SocialView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .fondoSocial()
+            .guiaContextual(.publicarSocial)
             .navigationTitle("Nueva publicación")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -463,24 +487,48 @@ struct SocialView: View {
             }
         }
         .task(id: idOfrenda) {
-            portadaBorrador = nil
+            portadaGenerada = nil
             elementosBorrador = nil
             errorVistaPrevia = nil
             retratosSeleccionados.removeAll()
             let id = idOfrenda ?? OfrendasManager.ofrendaGeneralID
             let almacen = FotosMarcosStore(idOfrenda: id)
-            fotosBorrador = almacen
+            fotosBorrador = nil
             do {
+                await almacen.cargar()
+                try Task.checkCancellation()
+                if let mensaje = almacen.mensajeError {
+                    errorVistaPrevia = mensaje
+                    return
+                }
                 let configuracion: ConfiguracionElementosOfrenda
                 if let solicitudCompartir { configuracion = solicitudCompartir.elementos }
                 else { configuracion = try await ElementosOfrendaStore.configuracionGuardada(idOfrenda: id) }
                 try Task.checkCancellation()
+                fotosBorrador = almacen
                 elementosBorrador = configuracion
-                await almacen.cargar()
             } catch is CancellationError { }
             catch { errorVistaPrevia = error.localizedDescription }
         }
         .interactiveDismissDisabled(ocupada || solicitudCompartir != nil)
+    }
+
+    private var seleccionPortada: SeleccionPortada {
+        SeleccionPortada(ofrenda: idOfrenda, retratos: retratosSeleccionados)
+    }
+
+    private var fotosPortada: [MarcoOfrenda: FotoMarco] {
+        let permitidos = retratosSeleccionados.intersection(retratosDisponibles)
+        return fotosBorrador?.fotos.filter { permitidos.contains($0.key) } ?? [:]
+    }
+
+    private var portadaBorrador: PortadaAltarSocial? {
+        guard let portadaGenerada, portadaGenerada.seleccion == seleccionPortada else { return nil }
+        return portadaGenerada.imagen
+    }
+
+    private var perfilBorradorCargado: Bool {
+        fotosBorrador?.idOfrenda == (idOfrenda ?? OfrendasManager.ofrendaGeneralID)
     }
 
     private var tituloAccionBorrador: String {
@@ -498,17 +546,23 @@ struct SocialView: View {
             uidPendiente: firebase.uidPendiente,
             ocupada: ocupada,
             comparteCaptura: solicitudCompartir != nil,
-            entrar: { Task { await entrar() } },
+            entrar: { recordar in Task { await entrar(recordar: recordar) } },
             entrarConGoogle: { cliente in Task { await entrarConGoogle(cliente) } }
         )
     }
 
-    private func entrar() async {
+    private func entrar(recordar: Bool) async {
         guard !ocupada else { return }
         ocupada = true
         defer { ocupada = false; clave = "" }
         do {
-            try await firebase.entrar(correo: correo.trimmingCharacters(in: .whitespacesAndNewlines), clave: clave)
+            let credencial = CredencialGaleriaSocial(correo: correo.trimmingCharacters(in: .whitespacesAndNewlines),
+                                                      clave: clave)
+            try await firebase.entrar(correo: credencial.correo, clave: credencial.clave)
+            if recordar {
+                do { try credencial.guardar() }
+                catch { self.error = "Iniciaste sesión, pero el llavero no pudo guardar la cuenta." }
+            }
             await abrirEnlace()
         } catch { self.error = error.localizedDescription }
     }
@@ -536,6 +590,7 @@ struct SocialView: View {
             await abrirEnlace()
         } catch {
             GIDSignIn.sharedInstance.signOut()
+            if firebase.uidPendiente != nil { return }
             let fallo = error as NSError
             if fallo.domain != kGIDSignInErrorDomain || fallo.code != -5 {
                 self.error = error.localizedDescription
@@ -545,6 +600,8 @@ struct SocialView: View {
 
     private func cerrarSesion() {
         GIDSignIn.sharedInstance.signOut()
+        correo = ""
+        clave = ""
         firebase.salir()
         ruta.removeAll()
         publicaciones.removeAll()
@@ -594,7 +651,8 @@ struct SocialView: View {
     }
 
     private func publicar() async {
-        guard let uid = firebase.uid, let portadaBorrador, var seleccion = elementosBorrador, !ocupada else { return }
+        guard let uid = firebase.uid, let portadaBorrador, var seleccion = elementosBorrador,
+              perfilBorradorCargado, !ocupada else { return }
         ocupada = true
         errorPublicacion = nil
         defer { ocupada = false }
@@ -605,12 +663,8 @@ struct SocialView: View {
             let envio: EnvioOfrenda?
             if solicitudCompartir != nil || visibilidad == .porEnlace {
                 guard let enlace = firebase.enlace(id: publicacionID, soloConEnlace: visibilidad == .porEnlace) else { throw SocialFirebase.Fallo.configuracion }
-                let captura: CapturaOfrenda
-                if let solicitudCompartir { captura = solicitudCompartir.captura }
-                else {
-                    guard let imagen = UIImage(data: portadaBorrador) else { throw SocialFirebase.Fallo.respuesta }
-                    captura = CapturaOfrenda(imagen: imagen, titulo: titulo.trimmingCharacters(in: .whitespacesAndNewlines))
-                }
+                let captura = CapturaOfrenda(imagen: portadaBorrador.imagen,
+                                             titulo: titulo.trimmingCharacters(in: .whitespacesAndNewlines))
                 envio = EnvioOfrenda(captura: captura, enlace: enlace)
             } else {
                 envio = nil
@@ -622,7 +676,7 @@ struct SocialView: View {
                 "titulo": .texto(titulo.trimmingCharacters(in: .whitespacesAndNewlines)),
                 "recuerdo": .texto(recuerdo.trimmingCharacters(in: .whitespacesAndNewlines)),
                 "modelo": .texto("Ofrenda-v1"), "elementos": .texto(String(decoding: datos, as: UTF8.self)),
-                "portadaAltar": .init(bytesValue: portadaBorrador),
+                "portadaAltar": .init(bytesValue: portadaBorrador.jpeg),
                 "creada": .init(timestampValue: ISO8601DateFormatter().string(from: Date()))
             ]
             for (marco, foto) in retratos { campos[marco == .izquierdo ? "retratoIzquierdo" : "retratoDerecho"] = .init(bytesValue: foto) }
@@ -641,18 +695,17 @@ struct SocialView: View {
         } catch { errorPublicacion = error.localizedDescription }
     }
 
-    private func retirarPublicacion(_ publicacion: PublicacionSocial) async {
-        do {
-            try await firebase.borrar(publicacion.visibilidad.ruta(id: publicacion.id))
+    private func retirarPublicacion(_ publicacion: PublicacionSocial) async throws {
+        try await firebase.borrar(publicacion.visibilidad.ruta(id: publicacion.id))
+        if publicacion.visibilidad == .porEnlace {
+            revisionEnlaces += 1
             if ruta.last == .ofrenda(publicacion) { ruta.removeLast() }
-            if publicacion.visibilidad == .porEnlace {
-                revisionEnlaces += 1
-            } else {
-                revisionEscrituras += 1
-                publicaciones.removeAll { $0.id == publicacion.id }
-                await actualizar()
-            }
-        } catch { self.error = error.localizedDescription }
+        } else {
+            if ruta.last == .ofrenda(publicacion) { ruta.removeLast() }
+            revisionEscrituras += 1
+            publicaciones.removeAll { $0.id == publicacion.id }
+            await actualizar()
+        }
     }
 
     private func cambiarMarca(_ publicacion: PublicacionSocial, favorita: Bool) async {
@@ -696,9 +749,9 @@ struct SocialView: View {
     }
 
     private var retratosDisponibles: [MarcoOfrenda] {
-        guard let fotosBorrador else { return [] }
-        if let solicitudCompartir, !solicitudCompartir.elementos.muestra(.retrato) { return [] }
-        return fotosBorrador.configuracion.visibles.filter { fotosBorrador.fotos[$0]?.esPredeterminada == false }
+        guard perfilBorradorCargado, let fotosBorrador,
+              elementosBorrador?.muestra(.retrato) == true else { return [] }
+        return fotosBorrador.configuracion.visibles.filter { fotosBorrador.fotos[$0] != nil }
     }
 
     private func retratosParaPublicar() throws -> [MarcoOfrenda: Data] {
@@ -828,7 +881,13 @@ private struct DetalleSocialView: View {
     let renderSession: OfrendaRenderSession
     let isActive: Bool
     let firebase: SocialFirebase
-    let revocarEnlace: () -> Void
+    let revocarEnlace: () async throws -> Void
+    @State private var confirmarRevocacion = false
+    @State private var revocandoEnlace = false
+    @State private var errorRevocacion: String?
+    @EnvironmentObject private var ofrendas: OfrendasManager
+    @State private var guardandoCopia = false
+    @State private var errorCopia: String?
     @State private var mostrarVisor = true
     @State private var estadoModelo = ModelLoadState.loading
     @State private var fotos: [MarcoOfrenda: FotoMarco] = [:]
@@ -864,7 +923,7 @@ private struct DetalleSocialView: View {
                     ProgressView("Cargando la ofrenda…")
                 } else if mostrarVisor && isActive {
                     ZStack {
-                        OfrendaModelView(renderSession: renderSession, resetToken: 0, fotosMarcos: fotos, configuracionMarcos: marcos,
+                        OfrendaModelView(renderSession: renderSession, fotosMarcos: fotos, configuracionMarcos: marcos,
                                          seleccionElementos: configuracion, onLoad: { estadoModelo = $0 },
                                          onSeleccionarMarco: { _ in }, onErrorFoto: { _ in }, mostrarControlesFotos: false)
                         switch estadoModelo {
@@ -884,6 +943,19 @@ private struct DetalleSocialView: View {
                     }
                     .accionPrincipalSocial()
                 }
+                if detallesListos && publicacion.id != OfrendasManager.ofrendaGeneralID {
+                    if ofrendas.ofrendasGuardadas.contains(where: { $0.id == publicacion.id }) {
+                        Label("Guardada en Mi ofrenda", systemImage: "checkmark.circle")
+                            .foregroundStyle(AppTheme.accent)
+                    } else {
+                        Button(guardandoCopia ? "Guardando…" : "Guardar en este dispositivo", systemImage: "square.and.arrow.down") {
+                            Task { await guardarCopia() }
+                        }
+                        .accionPrincipalSocial()
+                        .disabled(guardandoCopia)
+                    }
+                    if let errorCopia { Text(errorCopia).foregroundStyle(AppTheme.accent) }
+                }
                 if publicacion.visibilidad == .galeria {
                     Divider().overlay(AppTheme.secondaryText.opacity(0.15))
                     ComentariosSocialView(publicacion: publicacion, firebase: firebase, isActive: isActive)
@@ -891,8 +963,14 @@ private struct DetalleSocialView: View {
                     ShareLink(item: enlace) { Label("Compartir enlace", systemImage: "link") }
                         .ofrendaSecondaryAction()
                     if let uid = firebase.uid, publicacion.propietario == uid {
-                        Button("Desactivar enlace", systemImage: "trash", role: .destructive, action: revocarEnlace)
-                            .ofrendaSecondaryAction()
+                        Button(revocandoEnlace ? "Desactivando…" : "Desactivar enlace", systemImage: "trash", role: .destructive) {
+                            confirmarRevocacion = true
+                        }
+                        .ofrendaSecondaryAction()
+                        .disabled(revocandoEnlace)
+                        if let errorRevocacion {
+                            Text(errorRevocacion).font(.footnote).foregroundStyle(AppTheme.accent)
+                        }
                     }
                 }
             }
@@ -904,6 +982,50 @@ private struct DetalleSocialView: View {
         .task(id: publicacion.id) { await cargarDetalle() }
         .navigationTitle("Ofrenda compartida")
         .navigationBarTitleDisplayMode(.inline)
+        .alert("¿Desactivar este enlace?", isPresented: $confirmarRevocacion) {
+            Button("Desactivar enlace", role: .destructive) { Task { await desactivarEnlace() } }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("El enlace dejará de abrir la ofrenda. Las copias ya guardadas en otros dispositivos seguirán allí.")
+        }
+    }
+
+    private func desactivarEnlace() async {
+        guard !revocandoEnlace else { return }
+        revocandoEnlace = true
+        errorRevocacion = nil
+        defer { revocandoEnlace = false }
+        do { try await revocarEnlace() }
+        catch { errorRevocacion = error.localizedDescription }
+    }
+
+    private func guardarCopia() async {
+        let id = publicacion.id
+        guard detallesListos, !guardandoCopia, id != OfrendasManager.ofrendaGeneralID,
+              ofrendas.iniciarCopiaRecibida(id) else { return }
+        guardandoCopia = true
+        errorCopia = nil
+        defer {
+            guardandoCopia = false
+            ofrendas.finalizarCopiaRecibida(id)
+        }
+
+        let almacen = FotosMarcosStore(idOfrenda: id)
+        await almacen.cargar()
+        guard await almacen.guardarRetratosRecibidos(marcos, imagenes: fotos.mapValues(\.imagen)) else {
+            errorCopia = almacen.mensajeError ?? "No se pudieron guardar los retratos en este dispositivo."
+            return
+        }
+        do {
+            try await ElementosOfrendaStore.guardarConfiguracionRecibida(configuracion, idOfrenda: id)
+            let perfil = PersonalizacionOfrenda(id: id, retratos: almacen.configuracion,
+                                                recuerdoCompartido: publicacion.recuerdo, tituloRecibido: publicacion.titulo)
+            if !ofrendas.agregarOfrenda(perfil) {
+                errorCopia = ofrendas.mensajeError
+            }
+        } catch {
+            errorCopia = "No se pudo guardar la ofrenda en este dispositivo. Inténtalo de nuevo."
+        }
     }
 
     private func cargarDetalle() async {
