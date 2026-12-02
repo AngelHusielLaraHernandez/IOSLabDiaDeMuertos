@@ -60,11 +60,9 @@ struct MiOfrendaFinalView: View {
                             if isActive {
                                 OfrendaModelView(
                                     renderSession: renderSession,
-                                    resetToken: 0,
                                     fotosMarcos: fotosMarcos.fotos,
                                     configuracionMarcos: personalizacion.retratos ?? fotosMarcos.configuracion,
                                     seleccionElementos: elementosStore.configuracion,
-                                    isObscured: false,
                                     onLoad: { loadState = $0 },
                                     onSeleccionarMarco: { marco in personalizacion.marcoRetrato = marco; onCambiarFoto() },
                                     onErrorFoto: { errorFoto = $0 }

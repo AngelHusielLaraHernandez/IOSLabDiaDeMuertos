@@ -28,41 +28,6 @@ enum GrupoElementoOfrenda: String, CaseIterable, Identifiable, Sendable {
         case .tequila: "Tequila"
         }
     }
-    var icono: IlustracionOfrenda {
-        switch self {
-        case .flores: .flores
-        case .retrato: .retrato
-        case .velas: .velas
-        case .papel: .papel
-        case .agua: .agua
-        case .calaveritas: .calaveritas
-        case .pan: .pan
-        case .comida: .comida
-        case .cana: .cana
-        case .frutas: .frutas
-        case .incienso: .incienso
-        case .cigarro: .cigarro
-        case .tequila: .tequila
-        }
-    }
-    var detalle: String {
-        switch self {
-        case .flores: "Ramos de cempasúchil y sus macetas."
-        case .retrato: "Los marcos elegidos y sus fotografías."
-        case .velas: "Todas las veladoras y sus llamas."
-        case .papel: "Las guirnaldas y el papel de los niveles."
-        case .agua: "Los vasos, su contenido y la jarra disponibles."
-        case .calaveritas: "Las calaveritas de la mesa."
-        case .pan: "Los panes y su plato central."
-        case .comida: "Mole, tamales, tazones y el plato del tamal."
-        case .cana: "Las dos porciones de caña."
-        case .frutas: "Naranjas y tejocotes con sus hojas."
-        case .incienso: "Las copaleras completas, con sus soportes."
-        case .cigarro: "Los dos recuerdos de cigarro."
-        case .tequila: "El vaso de tequila."
-        }
-    }
-    
     var entidades: [String] {
         func serie(_ prefix: String, _ range: ClosedRange<Int>) -> [String] {
             range.map { String(format: "%@__%03d", prefix, $0) }

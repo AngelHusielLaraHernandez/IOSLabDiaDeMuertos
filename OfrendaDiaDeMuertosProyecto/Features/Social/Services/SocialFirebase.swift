@@ -229,10 +229,14 @@ final class SocialFirebase {
     }
 
     func publicacion(en url: URL) -> EnlaceOfrendaSocial? {
-        guard let dominio = configuracion?.dominio,
-              url.scheme == "https", url.host == dominio.host,
-              (url.port ?? 443) == (dominio.port ?? 443),
-              url.user == nil, url.password == nil else { return nil }
+        guard url.user == nil, url.password == nil else { return nil }
+        if url.scheme == "hanalpixan-beta" {
+            guard url.host == "abrir", url.port == nil, url.query == nil, url.fragment == nil else { return nil }
+        } else {
+            guard let dominio = configuracion?.dominio,
+                  url.scheme == "https", url.host == dominio.host,
+                  (url.port ?? 443) == (dominio.port ?? 443) else { return nil }
+        }
         let ruta = url.pathComponents
         guard ruta.count >= 3, ruta[1] == "ofrendas",
               let ultimo = ruta.last, let id = UUID(uuidString: ultimo) else { return nil }

@@ -13,7 +13,6 @@ import QuartzCore
 
 struct OfrendaInteractive3DView: UIViewRepresentable {
     let elementos: [ElementoOfrenda]
-    let resetToken: Int
     @Binding var viewport: OfrendaViewportState
     let focusRequest: OfrendaFocusRequest?
     let reduceMotion: Bool
@@ -24,7 +23,6 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
     let onErrorFoto: (String) -> Void
 
 
-    var ocultarParedDeFondo: Bool = true
     var configuracionMarcos = ConfiguracionMarcos()
     var seleccionElementos = ConfiguracionElementosOfrenda()
     var isActive = true
@@ -102,7 +100,6 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
     @MainActor
     final class Renderer: NSObject, UIGestureRecognizerDelegate {
         private var elementos: [ElementoOfrenda]
-        private let ocultarParedDeFondo: Bool
         private var publishViewport: ((OfrendaViewportState) -> Void)?
         private var pendingPublication: DispatchWorkItem?
         private var lastViewport = OfrendaViewportState()
@@ -117,7 +114,6 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
         var onSeleccionarMarco: (MarcoOfrenda) -> Void
         let photoFrames = OfrendaPhotoFrames()
         private var fotosMarcos: [MarcoOfrenda: FotoMarco]
-        var resetToken = 0
         var loadTask: Task<Void, Never>?
 
         private weak var view: ARView?
@@ -161,13 +157,11 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             self.seleccionElementos = parent.seleccionElementos
             self.renderSession = session
             self.elementos = parent.elementos
-            self.ocultarParedDeFondo = parent.ocultarParedDeFondo
             let viewport = parent.$viewport
             self.publishViewport = { viewport.wrappedValue = $0 }
             self.onFocusCompleted = parent.onFocusCompleted
             self.reduceMotion = parent.reduceMotion
             self.onLoad = parent.onLoad
-            self.resetToken = parent.resetToken
             self.onSeleccionarMarco = parent.onSeleccionarMarco
             self.fotosMarcos = parent.fotosMarcos
             self.photoFrames.onError = parent.onErrorFoto
@@ -184,7 +178,6 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
                 previousSize = .zero
                 notifiedLoadState = nil
                 elementos = parent.elementos
-                resetToken = parent.resetToken
                 lastFocusRequestID = nil
             }
             let viewport = parent.$viewport
@@ -201,10 +194,6 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             if newOwner {
                 if let modeloCargado { crearAnclasParaBotones(en: modeloCargado) }
                 reset()
-            } else if resetToken != parent.resetToken {
-                resetToken = parent.resetToken
-                reset()
-                lastFocusRequestID = parent.focusRequest?.id
             } else if lastFocusRequestID != parent.focusRequest?.id {
                 lastFocusRequestID = parent.focusRequest?.id
                 if let request = parent.focusRequest { focus(on: request) }
@@ -328,7 +317,7 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
                     self.pivot.addChild(entity)
                     self.modeloCargado = entity
                     self.renderSession?.altar = entity
-                    OfrendaMaterials.prepare(entity, ocultarPared: self.ocultarParedDeFondo)
+                    OfrendaMaterials.prepare(entity, ocultarPared: true)
                     self.addCandleLights(in: entity)
                     try self.photoFrames.attach(to: entity)
                     self.elementVisibility.attach(to: entity)
@@ -558,8 +547,17 @@ struct OfrendaInteractive3DView: UIViewRepresentable {
             camera.look(at: .zero, from: [0, 0, distance], relativeTo: nil)
             tareaCaptura = Task { @MainActor [weak self, weak view] in
 
-                do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
-                guard let self, let view, self.capturaPendiente?.id == id else { return }
+                guard let self else { return }
+                do {
+                    try await self.photoFrames.esperarFotos(self.fotosMarcos)
+                    try await Task.sleep(for: .milliseconds(180))
+                } catch is CancellationError {
+                    return
+                } catch {
+                    self.finalizarCaptura(id: id, resultado: .failure(error))
+                    return
+                }
+                guard let view, self.capturaPendiente?.id == id else { return }
                 view.snapshot(saveToHDR: false) { [weak self] image in
                     Task { @MainActor in
                         guard let self else { return }

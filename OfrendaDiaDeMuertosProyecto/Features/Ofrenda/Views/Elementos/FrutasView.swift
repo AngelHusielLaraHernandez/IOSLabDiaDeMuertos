@@ -22,7 +22,7 @@ struct FrutasView: View {
             parrafoSignificado1: "Expresan la abundancia que se comparte y el vínculo de la celebración con los productos del campo. Su presencia puede funcionar como una invitación simbólica a la mesa.",
             subtituloSignificado2: "Una mesa con identidad",
             parrafoSignificado2: "La fruta elegida puede hablar de un gusto y de una historia. Las ofrendas incorporan productos de distintas procedencias; no todas las frutas del altar son originarias de México ni llegaron al mismo tiempo.",
-            notaSignificado: "No hay una sola localidad de origen para ofrecer frutas. El mapa permite conocer una práctica regional documentada.",
+            notaSignificado: "Las frutas que se ofrecen varían según la cosecha de la región y los gustos de cada familia.",
             hitos: HistoriasDocumentadas.hitos(para: "Frutas"),
             textoBotonCerrar: textoBotonCerrar
         )

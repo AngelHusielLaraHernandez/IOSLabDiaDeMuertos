@@ -23,7 +23,7 @@ struct AguaYSalView: View {
             parrafoSignificado1: "El agua representa hospitalidad y, en algunas regiones, pureza y vida. La idea de beber tras el viaje pertenece al relato ritual de la celebración.",
             subtituloSignificado2: "Cuidado y purificación",
             parrafoSignificado2: "La sal se interpreta como purificación y preservación simbólica durante el recorrido del ánima. Agua y sal expresan cuidado; la ficha describe creencias culturales, sin atribuirles un efecto físico sobre los difuntos.",
-            notaSignificado: "No se ha establecido aquí un pueblo de origen exclusivo. El mapa muestra una comunidad donde se elaboran altares; no una fecha de invención.",
+            notaSignificado: "Las formas de colocar agua y sal en las ofrendas pueden variar entre comunidades.",
             hitos: HistoriasDocumentadas.hitos(para: "Agua y sal"),
             textoBotonCerrar: textoBotonCerrar
         )

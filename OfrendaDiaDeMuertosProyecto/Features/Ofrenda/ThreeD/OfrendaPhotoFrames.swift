@@ -94,6 +94,7 @@ final class OfrendaPhotoFrames {
                 continue
             }
             guard requested[frame] != foto.id else { continue }
+            surface.overlay.isEnabled = false
             requested[frame] = foto.id
             tasks.removeValue(forKey: frame)?.cancel()
             tasks[frame] = Task { @MainActor [weak self] in
@@ -121,6 +122,17 @@ final class OfrendaPhotoFrames {
         }
     }
 
+
+    func esperarFotos(_ fotos: [MarcoOfrenda: FotoMarco]) async throws {
+        for marco in visibles {
+            guard let foto = fotos[marco] else { continue }
+            await tasks[marco]?.value
+            try Task.checkCancellation()
+            guard requested[marco] == foto.id, surfaces[marco]?.overlay.isEnabled == true else {
+                throw FrameError.surfaceMissing(marco)
+            }
+        }
+    }
 
     func projections(in view: ARView, camera: PerspectiveCamera) -> [MarcoOfrenda: MarcoProjection] {
         var result: [MarcoOfrenda: MarcoProjection] = [:]
